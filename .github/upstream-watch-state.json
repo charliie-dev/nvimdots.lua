@@ -19,11 +19,14 @@
     },
     "issue saghen/blink.cmp#2655": {
       "comments": 1,
-      "labels": [],
+      "labels": [
+        "accept",
+        "bug"
+      ],
       "last_comment": "saghen 2026-10-15T18:03:00Z",
       "state": "open",
       "state_reason": "",
-      "updated_at": "2026-10-15T18:03:01Z"
+      "updated_at": "2026-11-29T23:36:00Z"
     },
     "issue trixnz/sops.nvim#15": {
       "comments": 0,
@@ -107,8 +110,8 @@
       "updated_at": "2026-11-20T18:05:59Z"
     },
     "release neovim/neovim": {
-      "published_at": "2026-10-09T15:43:25Z",
-      "tag": "v0.12.6"
+      "published_at": "2026-12-01T13:29:30Z",
+      "tag": "v0.12.7"
     },
     "search repo:neovim/neovim is:pr base:release-0.12 in:body 42488": {
       "items": [],
