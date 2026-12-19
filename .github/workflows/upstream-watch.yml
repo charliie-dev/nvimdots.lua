@@ -2,7 +2,7 @@
 ---
 name: "Cron: upstream watch"
 on:
-  workflow_dispatch: # allows manual triggering
+  workflow_dispatch:
   schedule:
     # Runs weekly on Friday at UTC 21:00 (= Saturday 05:00 UTC+8)
     - cron: "0 21 * * 5"

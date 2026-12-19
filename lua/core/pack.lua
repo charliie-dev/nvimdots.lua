@@ -75,7 +75,7 @@ function Lazy:load_lazy()
 
 	local clone_prefix = use_ssh and "git@github.com:%s.git" or "https://github.com/%s.git"
 	local lazy_settings = {
-		root = data_dir .. "lazy", -- stdpath("data")/site/lazy; lazy.nvim's default is stdpath("data")/lazy
+		root = data_dir .. "lazy", -- stdpath("data")/site/lazy
 		rocks = {
 			enabled = false,
 		},
@@ -84,15 +84,14 @@ function Lazy:load_lazy()
 			url_format = clone_prefix,
 		},
 		install = {
-			-- `colorscheme`: what lazy.nvim's window uses during a startup install (its default is habamax)
+			-- `colorscheme`: what lazy.nvim's window uses during a startup install
 			missing = true,
 			colorscheme = { settings.colorscheme },
 		},
 		ui = {
-			-- Fractions of the editor size; lazy.nvim's default is 0.8 by 0.8
+			-- Fractions of the editor size
 			size = { width = 0.88, height = 0.8 },
 			wrap = true,
-			-- lazy.nvim's default is "none"
 			border = "rounded",
 			icons = {
 				cmd = icons.misc.Code,

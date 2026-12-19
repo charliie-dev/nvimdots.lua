@@ -44,7 +44,6 @@ return function()
 		},
 		controls = {
 			enabled = true,
-			-- Display controls in this element
 			element = "repl",
 			icons = {
 				pause = icons.dap.Pause,

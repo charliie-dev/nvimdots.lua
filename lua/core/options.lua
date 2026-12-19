@@ -90,7 +90,6 @@ local function load_options()
 		winwidth = 30,
 		wrapscan = true,
 		writebackup = true,
-		-- bw local --
 		autoindent = true,
 		breakindentopt = "shift:2,min:20",
 		concealcursor = "niv",

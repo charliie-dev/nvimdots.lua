@@ -10,12 +10,12 @@ ul-indent:
   indent: 2
 
 no-hard-tabs:
-  code_blocks: false # allow tabs in code blocks
+  code_blocks: false
 
 line-length: false
 
 no-duplicate-heading:
-  siblings_only: true # allow same heading in different sections
+  siblings_only: true
 
 no-inline-html: false
 
@@ -25,7 +25,7 @@ no-emphasis-as-heading: false
 
 first-line-heading: false # not all files start with headings
 
-single-trailing-newline: false # handled by editor settings
+single-trailing-newline: false # Neovim's 'fixendofline' (and mdsf on save) adds the final newline
 
 code-block-style:
   style: "fenced"

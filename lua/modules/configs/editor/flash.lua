@@ -14,7 +14,6 @@ return function()
 			uppercase = true,
 			current = true,
 			distance = true,
-			-- Upstream default is off
 			rainbow = {
 				enabled = true,
 				-- Tailwind shade / 100 (5 = 500); 1-9 map to palette entries
@@ -26,7 +25,6 @@ return function()
 			char = {
 				enabled = true,
 				autohide = false,
-				-- Upstream default is off
 				jump_labels = true,
 				multi_line = true,
 				label = { exclude = "hjkliardc" },
