@@ -40,9 +40,9 @@
       "comments": 0,
       "labels": [],
       "last_comment": "",
-      "state": "open",
-      "state_reason": "",
-      "updated_at": "2026-10-17T14:47:38Z"
+      "state": "closed",
+      "state_reason": "completed",
+      "updated_at": "2026-12-13T23:25:37Z"
     },
     "path bullets-vim/bullets.nvim:lua/bullets": {
       "date": "2026-06-22T00:43:44Z",
@@ -75,9 +75,9 @@
       "subject": "feat: adding support for .env files (#13)"
     },
     "path windwp/nvim-ts-autotag:lua/nvim-ts-autotag": {
-      "date": "2026-10-03T02:19:17Z",
-      "sha": "d7220b55e16e",
-      "subject": "feat: Add ocaml mlx (#265)"
+      "date": "2026-12-13T23:25:35Z",
+      "sha": "dbecc3dacf47",
+      "subject": "fix: re-attach when the buffer filetype changes (#269)"
     },
     "pr saghen/blink.cmp#2022": {
       "comments": 1,
