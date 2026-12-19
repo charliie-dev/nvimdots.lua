@@ -36,8 +36,4 @@ return function()
 			},
 		},
 	})
-
-	-- INFO: Currently supported languages: https://github.com/danymat/neogen#supported-languages
-
-	-- :Neogen func|class|type|file
 end

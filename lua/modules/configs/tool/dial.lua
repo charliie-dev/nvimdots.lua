@@ -1,12 +1,12 @@
 return function()
 	local augend = require("dial.augend")
 	require("dial.config").augends:register_group({
-		-- default augends used when no group name is specified
+		-- dial uses the `default` group when a mapping names no group
 		default = {
-			augend.integer.alias.decimal, -- nonnegative decimal number (0, 1, 2, 3, ...)
-			augend.integer.alias.hex, -- nonnegative hex number  (0x01, 0x1a1f, etc.)
+			augend.integer.alias.decimal, -- a leading `-` is not read as a sign (decimal_int would)
+			augend.integer.alias.hex,
 			augend.date.new({
-				pattern = "%Y-%m-%d", -- date (2022-02-19, etc.)
+				pattern = "%Y-%m-%d",
 				default_kind = "day",
 				only_valid = true,
 				word = false,
@@ -29,15 +29,15 @@ return function()
 			augend.integer.alias.decimal,
 			augend.integer.alias.hex,
 			augend.date.new({
-				pattern = "%Y-%m-%d", -- date (2022-02-19, etc.)
+				pattern = "%Y-%m-%d",
 				default_kind = "day",
 				only_valid = true,
 				word = false,
 			}),
 			augend.date.new({ pattern = "%Y/%m/%d", default_kind = "day", only_valid = true, word = false }),
 
-			augend.constant.alias.alpha, -- Lowercase alphabet letter (word)
-			augend.constant.alias.Alpha, -- Uppercase alphabet letter (word)
+			augend.constant.alias.alpha,
+			augend.constant.alias.Alpha,
 			augend.constant.alias.bool,
 			augend.constant.new({
 				elements = { "&&", "||" },

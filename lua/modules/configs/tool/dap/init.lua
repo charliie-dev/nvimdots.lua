@@ -5,7 +5,6 @@ return function()
 	local icons = { dap = require("modules.utils.icons").get("dap") }
 	local mappings = require("tool.dap.dap-keymap")
 
-	-- Initialize debug hooks
 	_G._debugging = false
 	local function debug_init_cb()
 		_G._debugging = true

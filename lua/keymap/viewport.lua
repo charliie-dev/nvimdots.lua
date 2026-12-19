@@ -1,14 +1,11 @@
 local set = vim.keymap.set
 
--- Builtin: Buffer
 set("n", "<leader>bn", "<Cmd>enew<CR>", { silent = true, desc = "buffer: New" })
 
--- Plugin: snacks.nvim
 set("n", "<A-q>", function()
 	require("snacks").bufdelete()
 end, { silent = true, desc = "buffer: Close current" })
 
--- Plugin: bufferline.nvim
 set("n", "<A-i>", "<Cmd>BufferLineCycleNext<CR>", { silent = true, desc = "buffer: Switch to next" })
 set("n", "<A-o>", "<Cmd>BufferLineCyclePrev<CR>", { silent = true, desc = "buffer: Switch to prev" })
 set("n", "<A-S-i>", "<Cmd>BufferLineMoveNext<CR>", { silent = true, desc = "buffer: Move current to next" })
@@ -25,20 +22,17 @@ set("n", "<A-7>", "<Cmd>BufferLineGoToBuffer 7<CR>", { silent = true, desc = "bu
 set("n", "<A-8>", "<Cmd>BufferLineGoToBuffer 8<CR>", { silent = true, desc = "buffer: Goto 8" })
 set("n", "<A-9>", "<Cmd>BufferLineGoToBuffer 9<CR>", { silent = true, desc = "buffer: Goto 9" })
 
--- Builtin: Tab
 -- Under <leader>: a bare `t` prefix makes Flash's `t` motion wait and turns a quick `tn` into :tabnew.
 set("n", "<leader>tn", "<Cmd>tabnew<CR>", { silent = true, desc = "tab: New" })
 set("n", "<leader>tk", "<Cmd>tabnext<CR>", { silent = true, desc = "tab: Next" })
 set("n", "<leader>tj", "<Cmd>tabprevious<CR>", { silent = true, desc = "tab: Prev" })
 set("n", "<leader>to", "<Cmd>tabonly<CR>", { silent = true, desc = "tab: Only keep current" })
 
--- Builtin: Window focus (terminal mode)
 set("t", "<C-w>h", "<Cmd>wincmd h<CR>", { silent = true, desc = "window: Focus left" })
 set("t", "<C-w>l", "<Cmd>wincmd l<CR>", { silent = true, desc = "window: Focus right" })
 set("t", "<C-w>j", "<Cmd>wincmd j<CR>", { silent = true, desc = "window: Focus down" })
 set("t", "<C-w>k", "<Cmd>wincmd k<CR>", { silent = true, desc = "window: Focus up" })
 
--- Plugin: smart-splits.nvim
 set("n", "<C-h>", "<Cmd>SmartCursorMoveLeft<CR>", { silent = true, desc = "window: Focus left" })
 set("n", "<C-j>", "<Cmd>SmartCursorMoveDown<CR>", { silent = true, desc = "window: Focus down" })
 set("n", "<C-k>", "<Cmd>SmartCursorMoveUp<CR>", { silent = true, desc = "window: Focus up" })

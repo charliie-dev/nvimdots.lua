@@ -57,7 +57,7 @@ local function not_found_notify(program)
 	vim.notify(string.format("[%s] not found!", program), vim.log.levels.ERROR, { title = "Terminal" })
 end
 
----Toggle a floating terminal running `cmd`.
+---Toggle a floating terminal running `cmd` (arguments allowed); `program` is the executable checked first.
 ---@param cmd string
 ---@param program string
 M.toggle_float_term = function(cmd, program)

@@ -8,19 +8,16 @@ return function()
 		git_cmd = { "git" },
 		hg_cmd = { "hg" },
 		view = {
-			-- Config for changed files, and staged files in diff views.
 			default = {
 				layout = "diff2_horizontal",
 				disable_diagnostics = true,
 				winbar_info = false,
 			},
-			-- Config for conflicted files in diff views during a merge or rebase.
 			merge_tool = {
 				layout = "diff3_horizontal",
 				disable_diagnostics = true,
 				winbar_info = true,
 			},
-			-- Config for changed files in file history views.
 			file_history = {
 				layout = "diff2_horizontal",
 				disable_diagnostics = true,

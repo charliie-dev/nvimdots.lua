@@ -12,7 +12,6 @@ return function()
 			current_frame = icons.ui.Indicator,
 		},
 		mappings = {
-			-- Use a table to apply multiple mappings
 			edit = "e",
 			expand = { "<CR>", "<2-LeftMouse>" },
 			open = "o",
@@ -23,7 +22,6 @@ return function()
 		layouts = {
 			{
 				elements = {
-					-- Provide as ID strings or tables with "id" and "size" keys
 					{
 						id = "scopes",
 						size = 0.3,

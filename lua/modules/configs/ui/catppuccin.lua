@@ -4,11 +4,9 @@ return function()
 	local clear = {}
 
 	require("modules.utils").load_plugin("catppuccin", {
-		background = { light = "latte", dark = "mocha" }, -- latte, frappe, macchiato, mocha
+		background = { light = "latte", dark = "mocha" },
 		dim_inactive = {
 			enabled = false,
-			-- Dim inactive splits/windows/buffers.
-			-- NOT recommended if you use old palette (a.k.a., mocha).
 			shade = "dark",
 			percentage = 0.15,
 		},
@@ -53,7 +51,6 @@ return function()
 			---@param cp palette
 			all = function(cp)
 				return {
-					-- For base configs
 					NormalFloat = { fg = cp.text, bg = transparent_background and cp.none or cp.mantle },
 					FloatBorder = {
 						fg = transparent_background and cp.blue or cp.mantle,
@@ -61,14 +58,12 @@ return function()
 					},
 					CursorLineNr = { fg = cp.green },
 
-					-- For native lsp configs
 					DiagnosticVirtualTextError = { bg = "#734B61" },
 					DiagnosticVirtualTextWarn = { bg = "#766D62" },
 					DiagnosticVirtualTextInfo = { bg = "#496A7A" },
 					DiagnosticVirtualTextHint = { bg = "#746C74" },
 					LspInfoBorder = { link = "FloatBorder" },
 
-					-- For snacks.indent
 					SnacksIndent = { fg = cp.surface0 },
 					SnacksIndentScope = { fg = cp.surface2, style = { "bold" } },
 
@@ -77,11 +72,9 @@ return function()
 					PmenuBorder = { fg = cp.surface1, bg = transparent_background and cp.none or cp.base },
 					PmenuSel = { bg = cp.green, fg = cp.base },
 
-					-- For trouble.nvim
 					TroubleNormal = { bg = transparent_background and cp.none or cp.base },
 					TroubleNormalNC = { bg = transparent_background and cp.none or cp.base },
 
-					-- For treesitter
 					["@keyword.return"] = { fg = cp.pink, style = clear },
 					["@error.c"] = { fg = cp.none, style = clear },
 					["@error.cpp"] = { fg = cp.none, style = clear },

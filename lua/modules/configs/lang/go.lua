@@ -13,7 +13,6 @@ return function()
 		dap_debug = false,
 		dap_debug_keymap = false,
 		textobjects = false,
-		-- Miscellaneous options to seamlessly integrate with other plugins
 		trouble = true,
 		luasnip = false,
 		run_in_floaterm = false,

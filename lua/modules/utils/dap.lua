@@ -1,8 +1,8 @@
 local function input_args()
 	return function()
 		local argument_string = vim.fn.input("Program arg(s) (enter nothing to leave it null): ")
-		-- Shell-like: whitespace separates, quotes group, `\` escapes outside quotes. Inside double
-		-- quotes `\"` does not work; use single quotes for an argument that contains `"`.
+		-- nvim-dap's splitstr keeps `\` literally inside quotes, so `\"` cannot escape a double quote;
+		-- an argument that contains `"` has to be single-quoted
 		return require("dap.utils").splitstr(argument_string)
 	end
 end

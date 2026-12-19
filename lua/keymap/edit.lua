@@ -1,19 +1,16 @@
 local set = vim.keymap.set
 local helpers = require("keymap.helpers")
 
--- Builtin: Save & Quit
 set("n", "<C-s>", "<Cmd>write<CR>", { silent = true, desc = "edit: Save file" })
 set("n", "<C-q>", "<Cmd>wq<CR>", { desc = "edit: Save file and quit" })
 set("n", "<A-S-q>", "<Cmd>q!<CR>", { desc = "edit: Force quit" })
 
--- Builtin: Insert mode
 set("i", "<C-u>", "<C-G>u<C-U>", { desc = "edit: Delete previous block" })
 set("i", "<C-b>", "<Left>", { desc = "edit: Move cursor to left" })
 set("i", "<C-a>", "<ESC>^i", { desc = "edit: Move cursor to line start" })
 set("i", "<C-s>", "<Esc>:w<CR>", { desc = "edit: Save file" })
 set("i", "<C-q>", "<Esc>:wq<CR>", { desc = "edit: Save file and quit" })
 
--- Builtin: Command mode
 set("c", "<C-b>", "<Left>", { desc = "edit: Left" })
 set("c", "<C-f>", "<Right>", { desc = "edit: Right" })
 set("c", "<C-a>", "<Home>", { desc = "edit: Home" })
@@ -22,13 +19,11 @@ set("c", "<C-d>", "<Del>", { desc = "edit: Delete" })
 set("c", "<C-h>", "<BS>", { desc = "edit: Backspace" })
 set("c", "<C-t>", [[<C-R>=expand("%:p:h") . "/" <CR>]], { desc = "edit: Complete path of current file" })
 
--- Builtin: Visual mode
 set("v", "J", ":m '>+1<CR>gv=gv", { desc = "edit: Move this line down" })
 set("v", "K", ":m '<-2<CR>gv=gv", { desc = "edit: Move this line up" })
 set("v", "<", "<gv", { desc = "edit: Decrease indent" })
 set("v", ">", ">gv", { desc = "edit: Increase indent" })
 
--- Builtin: Suckless
 set("n", "Y", "y$", { desc = "edit: Yank text to EOL" })
 set("n", "D", "d$", { desc = "edit: Delete text to EOL" })
 set("n", "n", "nzzzv", { desc = "edit: Next search result" })
@@ -44,7 +39,6 @@ set("n", "<C-a>", "gg0vG$", { silent = true, desc = "edit: Select all" })
 set("x", "<C-a>", "<Esc>gg0vG$", { silent = true, desc = "edit: Select all" })
 set("n", "<leader><leader>x", "<Cmd>!chmod +x %<CR>", { silent = true, desc = "edit: chmod +x current file" })
 
--- Plugin: dial
 -- Call dial.map instead of dial's <Plug> mappings: requiring it loads dial on first use (the <Plug>
 -- mappings only exist once CursorHold has loaded it), and Visual mode needs the "visual" augend
 -- group, which the <Plug> mappings never pass. Reselect afterwards like the <Plug> mappings do.
@@ -63,7 +57,6 @@ set("n", "<leader>-", dial("decrement"), { desc = "edit: Decrement" })
 set("v", "<leader>=", dial("increment", true), { desc = "edit: Increment" })
 set("v", "<leader>-", dial("decrement", true), { desc = "edit: Decrement" })
 
--- Plugin: flash
 set({ "n", "x", "o" }, "s", function()
 	require("flash").jump()
 end, { silent = true, desc = "edit: Flash jump" })
@@ -80,7 +73,6 @@ set("c", "<C-s>", function()
 	require("flash").toggle()
 end, { silent = true, desc = "edit: Toggle Flash in search" })
 
--- Plugin: grug-far
 set("n", "<leader>Ss", function()
 	require("grug-far").open()
 end, { silent = true, desc = "edit: Toggle search & replace panel" })
@@ -94,10 +86,8 @@ set("n", "<leader>Sf", function()
 	require("grug-far").open({ prefills = { paths = vim.fn.expand("%") } })
 end, { silent = true, desc = "edit: Search & replace current word (file)" })
 
--- Plugin: vim-suda
 set("n", "<A-s>", "<Cmd>SudaWrite<CR>", { silent = true, desc = "edit: Save file using sudo" })
 
--- Plugin: nvim-treesitter-textobjects (select)
 -- The modules are required on first use, so mapping these keys does not load the plugin.
 local function ts_select(lhs, query, desc)
 	set({ "x", "o" }, lhs, function()
@@ -109,7 +99,6 @@ ts_select("if", "@function.inner", "edit: Select function.inner")
 ts_select("ac", "@class.outer", "edit: Select class.outer")
 ts_select("ic", "@class.inner", "edit: Select class.inner")
 
--- Plugin: nvim-treesitter-textobjects (swap)
 local function ts_swap(lhs, fn, query, desc)
 	set("n", lhs, function()
 		require("nvim-treesitter-textobjects.swap")[fn](query)
@@ -118,7 +107,6 @@ end
 ts_swap("<leader>a", "swap_next", "@parameter.inner", "edit: Swap parameter forward")
 ts_swap("<leader>A", "swap_previous", "@parameter.outer", "edit: Swap parameter backward")
 
--- Plugin: nvim-treesitter-textobjects (move)
 -- Without a parser the move functions raise (their range lookup returns an empty table), so the
 -- keys fall back to Vim's motion of the same name, keeping counts, Visual mode and operators.
 local function ts_move(lhs, fn, query, desc)
@@ -138,12 +126,10 @@ ts_move("[m", "goto_previous_start", "@class.outer", "edit: Prev class start")
 ts_move("[]", "goto_previous_end", "@function.outer", "edit: Prev function end")
 ts_move("[M", "goto_previous_end", "@class.outer", "edit: Prev class end")
 
--- Plugin: nvim-treesitter-textobjects (repeat)
 set({ "n", "x", "o" }, ";", function()
 	require("nvim-treesitter-textobjects.repeatable_move").repeat_last_move_next()
 end, { silent = true, desc = "edit: Repeat last move" })
 
--- Plugin: persisted.nvim
 set("n", "<leader>ss", "<Cmd>Persisted save<CR>", { silent = true, desc = "session: Save" })
 set("n", "<leader>sl", "<Cmd>Persisted load<CR>", { silent = true, desc = "session: Load current" })
 set("n", "<leader>sd", "<Cmd>Persisted delete<CR>", { silent = true, desc = "session: Delete" })

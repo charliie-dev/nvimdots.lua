@@ -1,7 +1,6 @@
 local set = vim.keymap.set
 local helpers = require("keymap.helpers")
 
--- Plugin: trouble.nvim
 set("n", "gt", "<Cmd>Trouble diagnostics toggle<CR>", { silent = true, desc = "lsp: Toggle trouble list" })
 set("n", "<leader>lw", "<Cmd>Trouble diagnostics toggle<CR>", { silent = true, desc = "lsp: Workspace diagnostics" })
 set(
@@ -17,7 +16,6 @@ set(
 	{ silent = true, desc = "lsp: Document diagnostics" }
 )
 
--- Plugin: conform.nvim
 set("n", "<A-f>", "<Cmd>FormatToggle<CR>", { silent = true, desc = "formatter: Toggle format on save" })
 set("n", "<A-S-f>", "<Cmd>Format<CR>", { silent = true, desc = "formatter: Format buffer manually" })
 
@@ -25,7 +23,6 @@ local M = {}
 
 ---@param buf integer
 function M.lsp(buf)
-	-- LSP navigation
 	set("n", "gd", "<Cmd>Lspsaga peek_definition<CR>", { silent = true, buf = buf, desc = "lsp: Peek definition" })
 	set("n", "gD", "<Cmd>Lspsaga goto_definition<CR>", { silent = true, buf = buf, desc = "lsp: Goto definition" })
 	set("n", "gC", function()
@@ -64,7 +61,6 @@ function M.lsp(buf)
 		set("n", "K", helpers.lsp_hover_or_dap, { silent = true, buf = buf, desc = "lsp: Show doc / debug: Evaluate" })
 	end
 
-	-- LSP actions
 	set({ "n", "v" }, "gra", "<Cmd>Lspsaga code_action<CR>", { silent = true, buf = buf, desc = "lsp: Code action" })
 	set(
 		"n",
@@ -81,7 +77,6 @@ function M.lsp(buf)
 	set("n", "gci", "<Cmd>Lspsaga incoming_calls<CR>", { silent = true, buf = buf, desc = "lsp: Incoming calls" })
 	set("n", "gco", "<Cmd>Lspsaga outgoing_calls<CR>", { silent = true, buf = buf, desc = "lsp: Outgoing calls" })
 
-	-- LSP settings
 	set("n", "<leader>li", "<Cmd>checkhealth vim.lsp<CR>", { silent = true, buf = buf, desc = "lsp: Info" })
 	set("n", "<leader>lr", function()
 		-- Native restart without names is buffer-local.
@@ -110,7 +105,6 @@ function M.lsp(buf)
 		helpers.toggle_inlayhint()
 	end, { silent = true, buf = buf, desc = "lsp: Toggle inlay hints" })
 
-	-- User overrides
 	local ok, user_mappings = pcall(require, "user.keymap.lsp")
 	if ok and type(user_mappings.lsp) == "function" then
 		require("modules.utils.keymap").replace(user_mappings.lsp(buf))

@@ -54,9 +54,6 @@ editor["MagicDuck/grug-far.nvim"] = {
 	config = require("modules.configs.editor.grug-far"),
 }
 
-----------------------------------------------------------------------
---                  :treesitter related plugins                    --
-----------------------------------------------------------------------
 editor["jmbuhr/otter.nvim"] = {
 	lazy = true,
 	ft = { "toml", "markdown", "quarto", "org", "norg" },

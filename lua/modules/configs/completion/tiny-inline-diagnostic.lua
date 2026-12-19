@@ -36,7 +36,8 @@ return function()
 				mode = "wrap",
 				padding = 0,
 			},
-			-- Filter severities up to the diagnostics level setting
+			-- Severity numbers grow as severity drops (ERROR = 1), so this keeps diagnostics_level
+			-- and every more severe level
 			severity = vim.tbl_filter(function(level)
 				return level <= vim.diagnostic.severity[require("core.settings").diagnostics_level]
 			end, {
@@ -79,6 +80,6 @@ return function()
 		end
 	end
 
-	-- After setup, turn inline diagnostics on or off based on the `diagnostics_virtual_lines` setting
+	-- tiny starts enabled after setup; this only changes anything when `diagnostics_virtual_lines` is false
 	require("tiny-inline-diagnostic")[require("core.settings").diagnostics_virtual_lines and "enable" or "disable"]()
 end

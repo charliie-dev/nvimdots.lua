@@ -30,7 +30,7 @@ return {
 		end
 	end,
 	handlers = {
-		-- Suppress all diagnostics from nixd
+		-- nil_ls (also enabled in core/settings.lua) and nvim-lint's deadnix/statix report Nix diagnostics
 		["textDocument/publishDiagnostics"] = function() end,
 	},
 }
