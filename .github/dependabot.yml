@@ -11,6 +11,9 @@ updates:
       time: "07:00"
       timezone: Asia/Taipei
     target-branch: "main"
+    # Wait a week after a release before proposing it, as the other repositories' update policy does
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "chore(ci.deps)"
     groups:
