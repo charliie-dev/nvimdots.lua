@@ -1,7 +1,8 @@
--- Custom treesitter predicate for detecting mise TOML files
+local is_mise_config = require("modules.utils.mise").is_config
+
+-- Treesitter predicate for the `run` injections in after/queries/toml/injections.scm: a mise config
+-- file, or any TOML file under a .mise/ directory (task files included from there)
 require("vim.treesitter.query").add_predicate("is-mise?", function(_, _, bufnr, _)
 	local filepath = vim.api.nvim_buf_get_name(tonumber(bufnr) or 0)
-	local filename = vim.fn.fnamemodify(filepath, ":t")
-	-- Match mise.toml, mise.*.toml, .mise.toml, .mise.*.toml, or any .toml inside a .mise/ directory
-	return string.match(filename, "^%.?mise[%w_.%-]*%.toml$") ~= nil or string.match(filepath, "/%.mise/") ~= nil
+	return is_mise_config(filepath) or filepath:find("/.mise/", 1, true) ~= nil
 end, { force = true, all = false })

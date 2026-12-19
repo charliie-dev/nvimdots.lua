@@ -134,8 +134,8 @@ end
 
 ---Darken a color by blending it with the background color.
 ---@param hex string @The color in hex to darken
----@param amount number @The amount to darken the color
----@param bg string @The background color to blend with
+---@param amount number @Share of `hex` to keep (0-1); smaller values darken more
+---@param bg? string @The background color to blend with, defaults to "#000000"
 ---@return string @The darkened color as a hex string
 function M.darken(hex, amount, bg)
 	return M.blend(hex, bg or "#000000", math.abs(amount))
@@ -143,8 +143,8 @@ end
 
 ---Lighten a color by blending it with the foreground color.
 ---@param hex string @The color in hex to lighten
----@param amount number @The amount to lighten the color
----@param fg string @The foreground color to blend with
+---@param amount number @Share of `hex` to keep (0-1); smaller values lighten more
+---@param fg? string @The foreground color to blend with, defaults to "#FFFFFF"
 ---@return string @The lightened color as a hex string
 function M.lighten(hex, amount, fg)
 	return M.blend(hex, fg or "#FFFFFF", math.abs(amount))
@@ -157,10 +157,10 @@ end
 ---@return string
 function M.hl_to_rgb(hl_group, use_bg, fallback_hl)
 	local hex = fallback_hl or "#000000"
-	local hlexists = pcall(vim.api.nvim_get_hl, 0, { name = hl_group, link = false })
+	-- `nvim_get_hl` returns an empty table, not an error, for an undefined group
+	local ok, result = pcall(vim.api.nvim_get_hl, 0, { name = hl_group, link = false })
 
-	if hlexists then
-		local result = vim.api.nvim_get_hl(0, { name = hl_group, link = false })
+	if ok and next(result) ~= nil then
 		if use_bg then
 			hex = result.bg and string.format("#%06x", result.bg) or "NONE"
 		else
@@ -175,19 +175,18 @@ end
 ---@param name string @Target highlight group name
 ---@param def table @Attributes to be extended
 function M.extend_hl(name, def)
-	local hlexists = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
-	if not hlexists then
+	local ok, current_def = pcall(vim.api.nvim_get_hl, 0, { name = name, link = false })
+	if not ok or next(current_def) == nil then
 		-- Do nothing if highlight group not found
 		return
 	end
-	local current_def = vim.api.nvim_get_hl(0, { name = name, link = false })
 	local combined_def = vim.tbl_deep_extend("force", current_def, def)
 
 	---@diagnostic disable-next-line: param-type-mismatch
 	vim.api.nvim_set_hl(0, name, combined_def)
 end
 
----Generate universal highlight groups
+---Get a copy of the palette, with `overwrite` applied on top when given
 ---@param overwrite palette? @The color to be overwritten | highest priority
 ---@return palette
 function M.get_palette(overwrite)
@@ -198,7 +197,7 @@ function M.get_palette(overwrite)
 	end
 end
 
--- Generate highlight groups for lspsaga. Existing attributes will NOT be overwritten
+-- Generate highlight groups for lspsaga. Existing groups are kept unless the colorscheme is catppuccin
 function M.gen_lspkind_hl()
 	local colors = M.get_palette()
 	local dat = {
@@ -243,14 +242,14 @@ function M.gen_lspkind_hl()
 	end
 end
 
--- Generate highlight groups for dashboard. Existing attributes will NOT be overwritten
+-- Generate highlight groups for dashboard. Existing groups are kept unless the colorscheme is catppuccin
 function M.gen_dashboard_hl()
 	local colors = M.get_palette()
 
 	set_global_hl("SnacksDashboardHeader", colors.blue)
 end
 
--- Generate highlight groups for cursorword. Existing attributes will NOT be overwritten
+-- Generate highlight groups for cursorword. Existing groups are kept unless the colorscheme is catppuccin
 function M.gen_cursorword_hl()
 	local colors = M.get_palette()
 
