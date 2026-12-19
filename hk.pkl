@@ -1,0 +1,39 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+// File-scoped checks for each commit. These top-level steps create the `check`, `fix` and
+// `pre-commit` hooks; pre-commit fixes staged files only, with unstaged work stashed. The linters
+// come from the global mise and home-manager setup. The Neovim regression suite (`mise run test`)
+// takes minutes, so it stays out of the hooks.
+steps {
+  ["stylua"] = Builtins.stylua
+  // Reads selene.toml, whose `std` is the vim.yml next to it
+  ["selene"] = Builtins.selene
+  // tests/fixtures/hmts.nix keeps the layout tests/hmts_spec.lua parses, not nixfmt's
+  ["nixfmt"] = (Builtins.nix_fmt) {
+    exclude = List("tests/fixtures/**")
+  }
+  ["deadnix"] = Builtins.deadnix
+  ["tombi-format"] = Builtins.tombi_format
+  ["tombi"] = Builtins.tombi
+  // .github/scripts/upstream_watch.py and its test
+  ["ruff"] = Builtins.ruff
+  ["ruff-format"] = Builtins.ruff_format
+  ["actionlint"] = Builtins.actionlint
+  ["zizmor"] = Builtins.zizmor
+  // markdownlint-cli2 reads .markdownlint.yml; no builtin covers it
+  ["markdownlint"] {
+    glob = List("**/*.md")
+    check = "markdownlint-cli2 {{files}}"
+    fix = "markdownlint-cli2 --fix {{files}}"
+  }
+  ["betterleaks"] = Builtins.betterleaks
+}
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+}

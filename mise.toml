@@ -2,6 +2,9 @@
 # Node.js — the runtime for Node-based editor tools and npx tasks. Real node,
 # not a bun shim: those tools rely on node's stdin handling, which the shim breaks.
 node = "latest"
+# Secret scanner for the hk betterleaks step; the global mise config sets no version for it.
+# 2.x: hk 2.18's builtin runs `betterleaks fs`, which 1.x calls `dir`.
+betterleaks = "2.0.3"
 
 # ------------------------------------------------------------------------------
 [env]
