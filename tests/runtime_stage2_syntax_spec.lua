@@ -13,12 +13,30 @@ local function test(name, callback)
 end
 
 local ts = require("nvim-treesitter")
-local installed, install_calls, install_options = {}, 0, nil
--- Installation is the only I/O boundary replaced; parsers and queries are real.
+local installed, install_calls, install_options, install_done = {}, 0, nil, nil
+-- Installation is the only I/O boundary replaced; parsers and queries are real. Two declared
+-- parsers are reported missing so the install path runs even when every parser file exists.
+local get_installed = ts.get_installed
+local missing_langs = { "toml", "go" }
+for _, lang in ipairs(missing_langs) do
+	assert(require("core.settings").treesitter_deps[lang], lang .. " is not a declared dependency")
+end
+ts.get_installed = function(kind)
+	return vim.tbl_filter(function(lang)
+		return not vim.list_contains(missing_langs, lang)
+	end, get_installed(kind))
+end
+require("modules.utils.treesitter").can_build_parsers = function()
+	return true
+end
 ts.install = function(parsers, options)
 	installed, install_options = parsers, options
 	install_calls = install_calls + 1
-	return { await = function() end }
+	return {
+		await = function(_, callback)
+			install_done = callback
+		end,
+	}
 end
 local notifications = {}
 vim.notify = function(message, level)
@@ -54,12 +72,24 @@ test("deferred parser installation covers only missing parser files", function()
 		return not vim.list_contains(parser_files, lang)
 	end, vim.tbl_keys(require("core.settings").treesitter_deps))
 	table.sort(expected)
-	if #expected == 0 then
-		assert(install_calls == 0, "installation ran although every parser file exists")
-	else
-		assert(install_calls == 1 and vim.deep_equal(installed, expected), "installed " .. vim.inspect(installed))
-		assert(install_options and install_options.force, "missing parsers are not forced past leftover queries")
+	for _, lang in ipairs(missing_langs) do
+		assert(vim.list_contains(expected, lang), lang .. " was not reported missing")
 	end
+	assert(install_calls == 1 and vim.deep_equal(installed, expected), "installed " .. vim.inspect(installed))
+	assert(install_options and install_options.force, "missing parsers are not forced past leftover queries")
+end)
+
+test("buffers left without Treesitter start once the install finishes", function()
+	assert(install_done, "install completion callback was not registered")
+	local buf = buffer("toml")
+	vim.treesitter.stop(buf)
+	vim.bo[buf].indentexpr = ""
+	install_done()
+	vim.wait(100, function()
+		return vim.treesitter.highlighter.active[buf] ~= nil
+	end)
+	assert(vim.treesitter.highlighter.active[buf], "install completion did not start highlighting")
+	assert(vim.bo[buf].indentexpr == indentexpr, "install completion did not set indentation")
 end)
 
 test("a missing parser with a stale query is quietly skipped", function()

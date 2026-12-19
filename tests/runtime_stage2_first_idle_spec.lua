@@ -82,7 +82,16 @@ test("the first list buffers continue, renumber, indent and toggle bullets", fun
 	vim.fn.mkdir(dir, "p")
 	local leader = vim.g.mapleader
 	-- { file, lines, cursor, keys, expected lines }
+	-- COMMIT_EDITMSG goes first: once a Markdown case has loaded bullets.nvim, a missing gitcommit
+	-- trigger would go unnoticed.
 	local cases = {
+		{
+			"COMMIT_EDITMSG",
+			{ "subject", "", "- item" },
+			{ 3, 0 },
+			"A<CR>next<Esc>",
+			{ "subject", "", "- item", "- next" },
+		},
 		{ "a.md", { "- item" }, { 1, 0 }, "A<CR>next<Esc>", { "- item", "- next" } },
 		{ "b.md", { "1. one" }, { 1, 0 }, "A<CR>two<Esc>", { "1. one", "2. two" } },
 		{ "c.md", { "- item" }, { 1, 0 }, "onext<Esc>", { "- item", "- next" } },
@@ -97,14 +106,8 @@ test("the first list buffers continue, renumber, indent and toggle bullets", fun
 		{ "i.md", { "- a", "- b" }, { 2, 0 }, "A<C-t><Esc>", { "- a", "    * b" } },
 		{ "j.md", { "- [ ] task" }, { 1, 0 }, leader .. "x", { "- [X] task" } },
 		{ "k.txt", { "- item" }, { 1, 0 }, "A<CR>next<Esc>", { "- item", "- next" } },
-		{
-			"COMMIT_EDITMSG",
-			{ "subject", "", "- item" },
-			{ 3, 0 },
-			"A<CR>next<Esc>",
-			{ "subject", "", "- item", "- next" },
-		},
 	}
+	assert(not loaded("bullets.nvim"), "bullets.nvim loaded before the first list buffer")
 	local ok, err = pcall(function()
 		for _, case in ipairs(cases) do
 			vim.cmd.edit(dir .. "/" .. case[1])

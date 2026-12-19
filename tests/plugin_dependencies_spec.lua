@@ -322,6 +322,12 @@ test("gopls sends semantic tokens and keeps the capability", function()
 	local config = assert(vim.lsp.config.gopls, "gopls is not configured")
 	-- gopls v0.23 always advertises the provider but sends empty tokens unless this is set.
 	assert(vim.tbl_get(config, "settings", "gopls", "semanticTokens") == true, "gopls semanticTokens is not on")
+	-- nvim-lspconfig turns it on too, so check that this config sets it, not only the merged result.
+	local own = require("completion.servers.gopls")
+	assert(
+		vim.tbl_get(own, "settings", "gopls", "semanticTokens") == true,
+		"servers/gopls.lua does not set semanticTokens"
+	)
 	local client = { server_capabilities = { semanticTokensProvider = { full = true } } }
 	if config.on_init then
 		config.on_init(client, {})
