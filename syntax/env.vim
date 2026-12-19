@@ -44,4 +44,4 @@ hi def link dotenvAngleBracket Type
 hi def link dotenvSquareBracket Function
 hi def link dotenvCurlyBracket Keyword
 
-let b:current_syntax = "dotenv"
+let b:current_syntax = "env"

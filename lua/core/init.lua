@@ -121,6 +121,7 @@ local load_core = function()
 	require("core.event")
 	vim.api.nvim_set_option_value("background", settings.background, {})
 	require("core.pack")
+	require("core.filetype")
 	require("keymap")
 end
 
