@@ -135,12 +135,6 @@ editor["charliie-dev/hmts.nvim"] = {
 	dependencies = { "nvim-treesitter/nvim-treesitter" },
 }
 
-editor["bezhermoso/tree-sitter-ghostty"] = {
-	lazy = true,
-	ft = "ghostty",
-	build = "make nvim_install",
-}
-
 editor["danymat/neogen"] = {
 	lazy = true,
 	cmd = "Neogen",
