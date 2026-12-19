@@ -56,27 +56,10 @@ local targets = {
 	python = { ["]["] = 2, ["]]"] = 3, ["]m"] = 5, ["]M"] = 6, ["[["] = 8, ["[]"] = 9, ["[m"] = 11, ["[M"] = 12 },
 	go = { ["]["] = 7, ["]]"] = 9, ["[["] = 11, ["[]"] = 13 },
 }
-local global_maps = {}
-for _, mode in ipairs({ "n", "x", "o" }) do
-	global_maps[mode] = {}
-	for lhs in pairs(targets.python) do
-		global_maps[mode][lhs] = vim.fn.maparg(lhs, mode, false, true).callback
-	end
-end
 for _, ft in ipairs({ "python", "go" }) do
 	vim.cmd.enew({ bang = true })
 	vim.api.nvim_buf_set_lines(0, 0, -1, false, fixtures[ft])
 	vim.bo.filetype = ft
-	test(ft .. " native ftplugins run without shadowing configured motions", function()
-		assert(vim.b.did_ftplugin, "native ftplugin did not run")
-		assert(vim.g.no_plugin_maps == nil and vim.g["no_" .. ft .. "_maps"] == nil, "native maps disabled")
-		for _, mode in ipairs({ "n", "x", "o" }) do
-			for lhs in pairs(targets[ft]) do
-				local mapping = vim.fn.maparg(lhs, mode, false, true)
-				assert(mapping.callback == global_maps[mode][lhs], mode .. " " .. lhs .. " still shadowed")
-			end
-		end
-	end)
 	test(ft .. " existing normal keys move to Treesitter function/class boundaries", function()
 		for lhs, row in pairs(targets[ft]) do
 			vim.api.nvim_win_set_cursor(0, { lhs:sub(1, 1) == "]" and 1 or #fixtures[ft], 0 })

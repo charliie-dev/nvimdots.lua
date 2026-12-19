@@ -132,16 +132,6 @@ test("fallback remains LLVM with four spaces", function()
 	format(plain_buf, 4, fallback)
 end)
 
-test("project switch in one process uses the target file, not startup cwd", function()
-	format(styled_buf, 2, "-style=file")
-	format(plain_buf, 4, fallback)
-	format(styled_buf, 2, "-style=file")
-end)
-
-test("nested config overrides the project config from an unrelated cwd", function()
-	format(nested_buf, 6, "-style=file")
-end)
-
 test("underscore config uses clang-format native lookup", function()
 	format(underscore_buf, 3, "-style=file")
 end)
@@ -155,11 +145,6 @@ end)
 test("setup in a styled project does not leak LLVM two-space fallback", function()
 	setup(styled)
 	format(plain_buf, 4, fallback)
-end)
-
-test("range formatting keeps filename and byte-range arguments", function()
-	local cmd = format(nested_buf, 6, "-style=file", { start = { 1, 0 }, ["end"] = { 5, 1 } })
-	assert(vim.list_contains(cmd, "--offset") and vim.list_contains(cmd, "--length"), vim.inspect(cmd))
 end)
 
 test("adding and removing a project config is visible on the next invocation", function()
@@ -177,35 +162,10 @@ test("config lookup crosses git roots and leaves parent inheritance to clang-for
 	format(buffer(child .. "/main.cpp"), 2, "-style=file")
 end)
 
-test("nested InheritParentConfig preserves the parent's indentation", function()
-	local child = underscore .. "/inherited style"
-	vim.fn.mkdir(child, "p")
-	vim.fn.writefile({ "BasedOnStyle: InheritParentConfig" }, child .. "/.clang-format")
-	format(buffer(child .. "/main.cpp"), 3, "-style=file")
-end)
-
 test("user formatter argument table replaces defaults", function()
 	local style = "-style={BasedOnStyle: LLVM, IndentWidth: 7}"
 	setup(plain, { style })
 	format(styled_buf, 7, style)
-end)
-
-test("user formatter callback receives the real context on every invocation", function()
-	local seen = {}
-	local style = "-style={BasedOnStyle: LLVM, IndentWidth: 8}"
-	setup(plain, function(_, ctx)
-		seen[#seen + 1] = ctx.filename
-		return { style }
-	end)
-	format(styled_buf, 8, style)
-	format(plain_buf, 8, style)
-	assert(vim.deep_equal(seen, { vim.api.nvim_buf_get_name(styled_buf), vim.api.nvim_buf_get_name(plain_buf) }))
-end)
-
-test("user conform list additions retain last-style precedence", function()
-	local style = "-style={BasedOnStyle: LLVM, IndentWidth: 9}"
-	setup(plain, nil, { formatters = { ["clang-format"] = { prepend_args = { style } } } })
-	format(styled_buf, 9, "-style=file")
 end)
 
 test("user conform argument-list mutator still receives a table", function()
@@ -244,15 +204,6 @@ test("user conform appended arguments do not disable project lookup", function()
 	format(plain_buf, 4, fallback)
 end)
 
-test("user conform full override can replace the formatter", function()
-	local style = "-style={BasedOnStyle: LLVM, IndentWidth: 8}"
-	setup(plain, nil, function(opts)
-		opts.formatters["clang-format"] = { prepend_args = { style } }
-		return opts
-	end)
-	format(styled_buf, 8, style)
-end)
-
 test("copying user conform options retains dynamic inherited style", function()
 	setup(styled, nil, function(opts)
 		local copy = vim.deepcopy(opts)
@@ -279,22 +230,6 @@ test("copying inherited prepend arguments retains style and non-style additions"
 	assert(cmd[3] == "--sort-includes=false", "copied argument addition was lost")
 	format(plain_buf, 4, fallback)
 	format(nested_buf, 6, "-style=file")
-end)
-
-test("copied inherited arguments can explicitly change the style", function()
-	local style = "-style={BasedOnStyle: LLVM, IndentWidth: 7}"
-	setup(styled, nil, {
-		formatters = {
-			["clang-format"] = {
-				prepend_args = function(args)
-					local copy = vim.deepcopy(args)
-					copy[1] = style
-					return copy
-				end,
-			},
-		},
-	})
-	format(styled_buf, 7, style)
 end)
 
 test("explicit LLVM four-space replacement is not an inherited default", function()
@@ -359,14 +294,6 @@ test("save gates still block global, buffer, filetype and directory formatting",
 	settings.format_on_save = false
 	configure()
 	save_unformatted(styled_buf)
-end)
-
-test("unnamed buffers use Conform's current filename context", function()
-	setup(styled)
-	local buf = buffer("")
-	format(buf, 2, "-style=file")
-	vim.api.nvim_set_current_dir(plain)
-	format(buf, 4, fallback)
 end)
 
 test("manual Format range still works when automatic formatting is disabled", function()

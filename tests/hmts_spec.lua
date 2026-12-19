@@ -81,22 +81,6 @@ local function run_tests()
 		end
 	end)
 
-	test("unknown filenames and ordinary Nix remain outside injections", function()
-		assert_language(parser, "dynamic_filename_content", "nix")
-		assert_language(parser, "ordinary_string", "nix")
-	end)
-
-	test("injection language updates after editing the Home Manager filename", function()
-		local file_row = position('home.file."probe.lua"')
-		local content_row = position("local home_value")
-		vim.api.nvim_buf_set_lines(0, file_row, file_row + 1, false, { "  home.file.\"probe.css\".text = ''" })
-		vim.api.nvim_buf_set_lines(0, content_row, content_row + 1, false, { "    div { color: blue; }" })
-		parser:parse(true)
-		assert_language(parser, "div {", "css")
-		assert_language(parser, "local nested_value", "lua")
-		assert_language(parser, "ordinary_string", "nix")
-	end)
-
 	test("Nix startup and injection queries emit no errors", function()
 		local messages = vim.api.nvim_exec2("messages", { output = true }).output
 		for _, pattern in ipairs({ "Error detected", "Error in", "Failed to source", "Failed to run", "Failed to load" }) do

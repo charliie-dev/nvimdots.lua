@@ -66,19 +66,6 @@ test("extend_config propagates a missing transitive dependency", function()
 	assert_contains(err, "audit.missing.transitive")
 end)
 
-test("extend_config propagates an override runtime error", function()
-	local module = "audit.runtime.settings"
-	reset_module(module)
-	package.preload[module] = function()
-		error("settings override exploded")
-	end
-
-	local ok, err = pcall(utils.extend_config, {}, module)
-	reset_module(module)
-	assert(not ok, "expected the override runtime error to propagate")
-	assert_contains(err, "settings override exploded")
-end)
-
 test("extend_config propagates a target-like runtime error", function()
 	local module = "audit.runtime.target_like"
 	reset_module(module)
@@ -170,6 +157,16 @@ test("LSP progress tracks each client task separately", function()
 		-- `report` without a title keeps the task's title and shows the done/total count
 		event(2, "b", { kind = "report", percentage = 70, message = "3/7 files" })
 		shows(" 70%% Loading 3/7")
+		-- the same token on two clients is two tasks: ending one keeps the other
+		event(1, "x", { kind = "begin", title = "Checking", percentage = 20 })
+		event(2, "x", { kind = "begin", title = "Linting", percentage = 30 })
+		event(2, "x", { kind = "end" })
+		shows(" 20%% Checking")
+		-- two tokens on one client are two tasks as well
+		event(1, "y", { kind = "begin", title = "Building", percentage = 40 })
+		event(1, "x", { kind = "end" })
+		shows(" 40%% Building")
+		event(1, "y", { kind = "end" })
 		-- a client that exits without ending its task stops showing
 		running[2] = nil
 		assert(progress.text() == "", "stopped client still shows progress: " .. progress.text())

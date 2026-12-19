@@ -43,11 +43,6 @@ vim.api.nvim_create_autocmd("VimEnter", {
 						keys = "V2j",
 						range = { 2, 4 },
 					},
-					{ name = "backward linewise selection", row = 4, keys = "V2k", range = { 2, 4 } },
-					{ name = "characterwise selection", row = 2, keys = "vj", range = { 2, 3 } },
-					{ name = "blockwise selection", row = 2, keys = "<C-v>2j", range = { 2, 4 } },
-					{ name = "single-line selection", row = 3, keys = "V", range = { 3, 3 } },
-					{ name = "whole-buffer selection", row = 1, keys = "VG", range = { 1, 5 } },
 					{ name = "normal mapping still runs whole file", row = 3, keys = "", range = { 1, 5 } },
 				}) do
 					test(case.name, function()

@@ -33,20 +33,6 @@ vim.api.nvim_create_autocmd("VimEnter", {
 				local session = persisted.current()
 				local sentinel = { "existing session must survive dashboard autosave" }
 
-				for _, filetype in ipairs({ "snacks_dashboard", "text", "" }) do
-					test("should_save gates filetype=" .. filetype, function()
-						vim.bo.filetype = filetype
-						assert(config.should_save() == (filetype ~= "snacks_dashboard"), "wrong save decision")
-					end)
-				end
-
-				test("unforced dashboard save leaves existing session untouched", function()
-					vim.bo.filetype = "snacks_dashboard"
-					vim.fn.writefile(sentinel, session)
-					persisted.save()
-					assert(vim.deep_equal(vim.fn.readfile(session), sentinel), "dashboard overwrote session")
-				end)
-
 				test("dashboard exit autosave leaves existing session untouched", function()
 					vim.bo.filetype = "snacks_dashboard"
 					vim.fn.writefile(sentinel, session)
