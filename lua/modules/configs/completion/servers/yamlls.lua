@@ -98,7 +98,6 @@ return {
 					},
 				},
 			}),
-			-- trace = { server = "verbose" },
 		},
 	},
 }

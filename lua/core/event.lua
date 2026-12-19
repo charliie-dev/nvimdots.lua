@@ -182,7 +182,7 @@ function autocmd.load_autocmds()
 				end,
 			},
 			-- Maintain uniform window dimensions when resizing Vim windows. Equalize each tab through
-			-- nvim_win_call instead of `tabdo`, which left the last tab current and fired TabEnter and
+			-- nvim_win_call instead of `tabdo`, which leaves the last tab current and fires TabEnter and
 			-- DirChanged (switching tab-local cwd) on the way.
 			{
 				"VimResized",

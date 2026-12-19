@@ -2,7 +2,6 @@ local global = require("core.global")
 
 local function load_options()
 	local options = {
-		-- viewdir = global.cache_dir .. "/view/",
 		autoread = true,
 		autowrite = true,
 		backspace = "indent,eol,start",
@@ -74,7 +73,6 @@ local function load_options()
 		ttimeout = true,
 		ttimeoutlen = 0,
 		undodir = global.cache_dir .. "/undo//",
-		-- ttyfast = true,
 		-- Please do NOT set `updatetime` to above 500, otherwise most plugins may not function correctly
 		updatetime = 200,
 		viewoptions = "folds,cursor,curdir,slash,unix",
@@ -125,24 +123,10 @@ local function load_options()
 		vim.g.python3_host_prog = use_if_defined(vim.g.python3_host_prog, "python3")
 	end
 
-	-- custom sqlite3 provider
-	-- local sqlite_clib_path = os.getenv("SQLITE_CLIB_PATH")
-	-- if not isempty(sqlite_clib_path) then
-	-- 	-- Try environment variable first
-	-- 	vim.g.sqlite_clib_path = sqlite_clib_path
-	-- elseif global.is_windows then
-	-- 	-- Fix sqlite3 missing-lib issue on Windows
-	-- 	-- Download the DLLs form https://www.sqlite.org/download.html
-	-- 	vim.g.sqlite_clib_path = global.home .. "/Documents/sqlite-dll-win64-x64-3400200/sqlite3.dll"
-	-- end
-
 	for name, value in pairs(require("modules.utils").extend_config(options, "user.options")) do
 		vim.o[name] = value
 	end
 end
-
--- Newtrw liststyle: https://medium.com/usevim/the-netrw-style-options-3ebe91d42456
-vim.g.netrw_liststyle = 3
 
 require("vim._core.ui2").enable({})
 

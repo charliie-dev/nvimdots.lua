@@ -1,6 +1,7 @@
 local settings = {}
 
--- Set to false if you want to use HTTPS to update plugins and Treesitter parsers.
+-- Set to false if you want to use HTTPS to install and update plugins.
+-- Treesitter parsers are always downloaded over HTTPS.
 ---@type boolean
 settings["use_ssh"] = false
 
@@ -21,7 +22,8 @@ settings["format_notify"] = true
 ---@type boolean
 settings["format_modifications_only"] = false
 
--- Filetypes in this list will skip LSP formatting if the value is true.
+-- Filetypes in this list skip format on save (formatters and LSP alike) if the value is true.
+-- Manual `:Format` still formats them.
 ---@type table<string, boolean>
 settings["formatter_block_list"] = {
 	-- Example
@@ -57,7 +59,7 @@ settings["disabled_plugins"] = {}
 -- These settings will override the defaults during initialization.
 -- Parameters will auto-complete as you type.
 -- Example: { sky = "#04A5E5" }
----@type palette[]
+---@type palette
 settings["palette_overwrite"] = {}
 
 -- Set the colorscheme here.

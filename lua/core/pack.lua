@@ -82,7 +82,6 @@ function Lazy:load_lazy()
 			enabled = false,
 		},
 		git = {
-			-- log = { "-10" }, -- show the last 10 commits
 			timeout = 300,
 			url_format = clone_prefix,
 		},
@@ -129,12 +128,13 @@ function Lazy:load_lazy()
 				---@type string[]
 				paths = {}, -- add any custom paths here that you want to include in the rtp
 				disabled_plugins = {
-					-- Do not load spell files
+					-- Do not download missing spell files (spellfile.lua's SpellFileMissing handler)
 					"spellfile",
 					"matchit",
 					"matchparen",
-					-- Do not load netrw (using oil.nvim instead). netrw itself and tohtml are opt packages
-					-- (pack/dist/opt) since Neovim 0.12 and never load unless added.
+					-- Do not load netrw (using oil.nvim instead). Since Neovim 0.12 netrw is an opt package,
+					-- but runtime/plugin/netrwPlugin.vim still runs `packadd netrw` unless g:loaded_netrw is
+					-- set; skipping it keeps netrw out without relying on oil setting that flag first.
 					"netrwPlugin",
 					-- Do not load zipPlugin.vim, gzip.vim and tarPlugin.vim (all of these plugins are
 					-- related to reading files inside compressed containers)

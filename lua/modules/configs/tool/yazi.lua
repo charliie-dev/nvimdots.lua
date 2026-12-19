@@ -19,7 +19,7 @@ return function()
 
 	require("modules.utils").load_plugin("yazi", {
 		integrations = {
-			-- Upstream defaults to telescope, which this config no longer ships.
+			-- Upstream defaults to telescope, which this config does not ship.
 			grep_in_directory = "snacks.picker",
 			grep_in_selected_files = "snacks.picker",
 			bufdelete_implementation = bufdelete,

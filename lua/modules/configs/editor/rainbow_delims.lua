@@ -82,7 +82,7 @@ return function()
 
 	-- rainbow-delimiters checks `condition` and picks a strategy only when a buffer gets its
 	-- filetype, so a file that grows or shrinks across a line limit, or whose parse errors get fixed,
-	-- kept the first decision. Check again shortly after the buffer changes. A buffer turned off by
+	-- keeps the first decision. Check again shortly after the buffer changes. A buffer turned off by
 	-- hand stays off unless the condition itself changes.
 	local function recheck(buf)
 		if not vim.api.nvim_buf_is_valid(buf) or vim.b[buf].rainbow_condition == nil then

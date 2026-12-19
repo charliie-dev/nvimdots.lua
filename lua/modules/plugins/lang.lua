@@ -28,9 +28,9 @@ lang["bullets-vim/bullets.nvim"] = {
 	lazy = true,
 	ft = { "markdown", "text", "gitcommit" },
 	opts = {
-		-- bullets.vim also demoted and promoted a Visual selection with > and <. bullets.nvim then
+		-- Demote and promote a Visual selection with > and <, as bullets.vim does. bullets.nvim then
 		-- renumbers only the selected lines (bullets-vim/bullets.nvim#31), so renumber the whole list
-		-- afterwards as bullets.vim did.
+		-- afterwards.
 		custom_mappings = {
 			{ "x", ">", "<Esc><Cmd>'<,'>BulletDemoteVisual<CR><Cmd>RenumberList<CR>" },
 			{ "x", "<", "<Esc><Cmd>'<,'>BulletPromoteVisual<CR><Cmd>RenumberList<CR>" },

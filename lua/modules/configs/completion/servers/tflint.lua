@@ -1,7 +1,7 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/master/lsp/tflint.lua
 -- `tflint --langserver` loads its config once at startup from the process cwd (falling back to
 -- ~/.tflint.hcl), then chdirs into each opened file's directory. Neovim spawns servers from its
--- own cwd, so a repo-root .tflint.hcl was ignored when nvim started elsewhere. Spawn from root_dir
+-- own cwd, so a repo-root .tflint.hcl is ignored when nvim starts elsewhere. Spawn from root_dir
 -- instead, and prefer the nearest .tflint.hcl as the root so that config is the one loaded.
 return {
 	cmd = function(dispatchers, config)

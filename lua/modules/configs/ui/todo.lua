@@ -13,7 +13,6 @@ return function()
 				alt = { "FIXME", "BUG", "FIXIT", "ISSUE" },
 			},
 			TODO = { icon = icons.ui.Accepted, color = "info" },
-			-- HACK = { icon = icons.ui.Fire, color = "warning" },
 			WARN = { icon = icons.diagnostics.Warning, color = "warning", alt = { "WARNING", "XXX" } },
 			PERF = { icon = icons.ui.Perf, alt = { "OPTIM", "PERFORMANCE", "OPTIMIZE" } },
 			NOTE = { icon = icons.ui.Note, color = "hint", alt = { "INFO" } },

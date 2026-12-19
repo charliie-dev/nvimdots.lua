@@ -24,7 +24,7 @@ tool["stevearc/oil.nvim"] = {
 tool["michaelb/sniprun"] = {
 	lazy = true,
 	-- If you see an error about a missing SnipRun executable,
-	-- run `bash ./install.sh` inside `~/.local/share/nvim/lazy/sniprun/`.
+	-- run `bash ./install.sh` inside `~/.local/share/nvim/site/lazy/sniprun/`.
 	build = "bash ./install.sh",
 	cmd = { "SnipRun", "SnipReset", "SnipInfo" },
 	config = require("modules.configs.tool.sniprun"),
@@ -81,18 +81,6 @@ tool["aaronhallaert/advanced-git-search.nvim"] = {
 		"sindrets/diffview.nvim",
 	},
 }
-
--- tool["amitds1997/remote-nvim.nvim"] = {
--- 	lazy = true,
--- 	version = "*",
--- 	cmd = { "RemoteStart", "RemoteStop", "RemoteInfo", "RemoteCleanup", "RemoteConfigDel", "RemoteLog" },
--- 	dependencies = {
--- 		"nvim-lua/plenary.nvim",
--- 		"MunifTanjim/nui.nvim",
--- 		"nvim-telescope/telescope.nvim",
--- 	},
--- 	config = true,
--- }
 
 ----------------------------------------------------------------------
 --                           DAP Plugins                            --

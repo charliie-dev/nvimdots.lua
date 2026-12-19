@@ -24,9 +24,9 @@ return function()
 
 	-- shuck: lints shell embedded in GitHub Actions workflows (the `run:` blocks).
 	-- Complements actionlint, which validates workflow syntax/expressions but not
-	-- the embedded shell. Standalone sh/bash/zsh diagnostics already come from the
-	-- shuck LSP server (see servers/shuck.lua), so shuck is only added to
-	-- `yaml.github` here, not to `sh`/`zsh`. `shuck check` has no working stdin
+	-- the embedded shell. Standalone sh/bash diagnostics already come from the
+	-- shuck LSP server (see servers/shuck.lua) and zsh is linted by `zsh -n`, so
+	-- shuck is only added to `yaml.github` here, not to `sh`/`zsh`. `shuck check` has no working stdin
 	-- mode (it needs a project root), so run file-based and parse JSON output.
 	lint.linters.shuck = {
 		name = "shuck",

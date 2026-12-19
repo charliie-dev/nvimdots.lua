@@ -1,6 +1,6 @@
 [tools]
 # Node.js — the runtime for Node-based editor tools and npx tasks. Real node,
-# not a bun shim: those tools rely on node's stdin handling, which the shim broke.
+# not a bun shim: those tools rely on node's stdin handling, which the shim breaks.
 node = "latest"
 
 # ------------------------------------------------------------------------------

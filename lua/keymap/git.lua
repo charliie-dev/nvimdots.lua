@@ -27,8 +27,8 @@ local M = {}
 function M.gitsigns(bufnr)
 	local gitsigns = require("gitsigns")
 
-	-- Jump synchronously, in the window the key was pressed in. A scheduled jump ran after the keys
-	-- that followed it (a macro's <C-w>w), and the greedy hunk search awaits a threaded diff before
+	-- Jump synchronously, in the window the key was pressed in. A scheduled jump runs after the keys
+	-- that follow it (a macro's <C-w>w), and the greedy hunk search awaits a threaded diff before
 	-- reading the current window; greedy = false reuses the cached hunks instead.
 	local function nav(direction, diff_key)
 		return function()

@@ -79,7 +79,7 @@ return function()
 			},
 			chunk = { enabled = false },
 			---@param buf number
-			---@param win number
+			---@param _ number window id (unused)
 			filter = function(buf, _)
 				local excluded_ft = {
 					[""] = true,

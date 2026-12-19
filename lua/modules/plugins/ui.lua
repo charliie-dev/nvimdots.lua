@@ -28,14 +28,6 @@ ui["nvim-lualine/lualine.nvim"] = {
 	config = require("modules.configs.ui.lualine"),
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 }
--- ui["sphamba/smear-cursor.nvim"] = {
--- 	lazy = true,
--- 	event = {
--- 		"CursorMoved", --[[CursorMovedC,]]
--- 		"CursorMovedI",
--- 	},
--- 	config = require("modules.configs.ui.cursor"),
--- }
 ui["mrjones2014/smart-splits.nvim"] = {
 	lazy = true,
 	event = "VeryLazy",

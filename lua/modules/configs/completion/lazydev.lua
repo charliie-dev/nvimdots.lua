@@ -7,7 +7,7 @@ return function()
 	})
 
 	-- lazydev forgets a buffer when any lua_ls client detaches from it, so a lua_ls restart
-	-- registered another nvim_buf_attach callback next to the old one and every edit was scanned
+	-- registers another nvim_buf_attach callback next to the old one and every edit is scanned
 	-- once more per restart. Register a buffer once; later attaches only rescan it, which the new
 	-- client still needs for its library.
 	local lazydev_buf = require("lazydev.buf")
