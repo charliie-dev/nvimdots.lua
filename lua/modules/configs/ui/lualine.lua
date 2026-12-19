@@ -85,7 +85,7 @@ return function()
 		end,
 		---Generate <func>`color` for any component
 		---@param fg string @Foreground palette color name
-		---@param gen_bg boolean @Generate guibg from hl group |StatusLine|?
+		---@param gen_bg boolean @Leave bg unset so lualine uses the section's theme bg (custom_theme)?
 		---@param special_nobg boolean @Disable guibg for transparent backgrounds?
 		---@param bg string? @Background palette color name
 		---@param gui string? @GUI highlight arguments

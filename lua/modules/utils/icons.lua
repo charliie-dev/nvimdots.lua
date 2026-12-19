@@ -43,11 +43,12 @@ local data = {
 		Unit = "",
 		Value = "󰆧",
 		Variable = "",
-		-- ccls-specific icons
+		-- dropbar's terminal symbol
+		Terminal = "",
+		-- ccls SymbolKind extensions (252-255)
 		Macro = "",
 		Parameter = "",
 		StaticMethod = "",
-		Terminal = "",
 		TypeAlias = "",
 	},
 	type = {

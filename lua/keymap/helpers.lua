@@ -8,7 +8,8 @@ M.flash_esc_or_noh = function()
 	local flash_active, state = pcall(function()
 		return require("flash.plugins.char").state
 	end)
-	-- Mapped Esc reaches on_key as a Lua callback, so Flash has not hidden this state yet.
+	-- on_key sees mapped Esc as the K_LUA key of this callback, not ESC, so Flash's own on_key hide
+	-- has not run yet.
 	if flash_active and state and state.visible then
 		state:hide()
 	else

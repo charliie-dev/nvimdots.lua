@@ -42,7 +42,8 @@ local function load_options()
 		mouse = "nv",
 		mousescroll = "ver:3,hor:6",
 		previewheight = 12,
-		-- Do NOT adjust the following option (pumblend) if you're using transparent background
+		-- Keep 0 (the default): with transparent_background, blending treats the NONE background as
+		-- black, so popups darken instead of showing what is behind them.
 		pumblend = 0,
 		pumheight = 15,
 		redrawtime = 1500,
@@ -73,7 +74,8 @@ local function load_options()
 		ttimeout = true,
 		ttimeoutlen = 0,
 		undodir = global.cache_dir .. "/undo//",
-		-- Please do NOT set `updatetime` to above 500, otherwise most plugins may not function correctly
+		-- Delay before CursorHold(I): it lazy-loads mini.align, smart-paste and dial.nvim and drives
+		-- trouble and go.nvim updates; larger values make them lag.
 		updatetime = 200,
 		viewoptions = "folds,cursor,curdir,slash,unix",
 		virtualedit = "block",
@@ -81,7 +83,8 @@ local function load_options()
 		whichwrap = "h,l,<,>,[,],~",
 		wildignore = ".git,.hg,.svn,*.pyc,*.o,*.out,*.jpg,*.jpeg,*.png,*.gif,*.zip,**/tmp/**,*.DS_Store,**/node_modules/**,**/bower_modules/**",
 		wildignorecase = true,
-		-- Do NOT adjust the following option (winblend) if you're using transparent background
+		-- Keep 0 (the default): with transparent_background, blending treats the NONE background as
+		-- black, so floats darken instead of showing what is behind them.
 		winblend = 0,
 		winminwidth = 10,
 		winwidth = 30,

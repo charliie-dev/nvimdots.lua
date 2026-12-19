@@ -19,7 +19,8 @@
     body { color: red; }
   '';
 
-  # The SSH parser rejects trailing indentation at the end of an injection.
+  # tree-sitter-ssh_config parses a trailing whitespace-only line as ERROR, so the closing '' stays
+  # at column 0.
   programs.ssh.extraConfig = ''
     Host hmts-test
       User test
