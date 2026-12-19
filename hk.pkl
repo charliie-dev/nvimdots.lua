@@ -19,7 +19,12 @@ steps {
   // .github/scripts/upstream_watch.py and its test
   ["ruff"] = Builtins.ruff
   ["ruff-format"] = Builtins.ruff_format
-  ["actionlint"] = Builtins.actionlint
+  // arbitre (jactionlint v3) lints workflows, composite actions and dependabot.yml, including
+  // the SHA pins that `arbitre update --pin-only --freeze --apply` writes
+  ["arbitre"] {
+    glob = List(".github/workflows/*.yml", ".github/actions/**/action.yml", ".github/dependabot.yml")
+    check = "arbitre {{files}}"
+  }
   ["zizmor"] = Builtins.zizmor
   // markdownlint-cli2 reads .markdownlint.yml; no builtin covers it
   ["markdownlint"] {

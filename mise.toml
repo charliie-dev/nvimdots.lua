@@ -5,6 +5,8 @@ node = "latest"
 # Secret scanner for the hk betterleaks step; the global mise config sets no version for it.
 # 2.x: hk 2.18's builtin runs `betterleaks fs`, which 1.x calls `dir`.
 betterleaks = "2.0.3"
+# GitHub Actions linter and SHA-pin updater for the hk arbitre step
+arbitre = "3.1.0"
 
 [env]
 

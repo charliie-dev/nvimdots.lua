@@ -1,14 +1,11 @@
 local settings = require("core.settings")
 local global = require("core.global")
 
--- backup, swap and undo back backupdir, directory and undodir in options.lua. Nothing uses session
--- or tags: persisted.nvim saves sessions under stdpath("data")/sessions.
+-- backup, swap and undo back backupdir, directory and undodir in options.lua.
 local createdir = function()
 	local data_dirs = {
 		global.cache_dir .. "/backup",
-		global.cache_dir .. "/session",
 		global.cache_dir .. "/swap",
-		global.cache_dir .. "/tags",
 		global.cache_dir .. "/undo",
 	}
 	-- Check each subdir: vim.loader.enable() in init.lua already creates cache_dir itself.

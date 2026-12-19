@@ -22,6 +22,12 @@ on:
 
 permissions: {}
 
+# A newer push to a pull request supersedes its older runs; scheduled and manual runs commit the
+# recorded state, so they are never cancelled mid-commit
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Runs on every trigger. On a push or pull request it also checks the watch list against the
   # live API without side effects, so a broken watch shows up on the change that introduced it;
@@ -37,7 +43,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -73,7 +79,7 @@ jobs:
         shell: bash
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
           persist-credentials: false
@@ -99,7 +105,7 @@ jobs:
             --label upstream-watch --assignee "$ASSIGNEE"
 
       - name: Commit the recorded state (server-signed Verified)
-        uses: ./.github/actions/commit-file
+        uses: $/.github/actions/commit-file
         with:
           path: .github/upstream-watch-state.json
           message: "chore(upstream-watch): record upstream state"
