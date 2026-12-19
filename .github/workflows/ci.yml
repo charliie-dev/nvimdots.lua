@@ -69,14 +69,14 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      # NTBBloodbath/selene-action no longer exists; selene comes from its GitHub release through mise
+      # NTBBloodbath/selene-action no longer exists; selene comes from the aqua registry through mise
       - name: Install mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install: false
 
       - name: Run Selene
-        run: mise x github:Kampfkarren/selene@0.33.0 -- selene --display-style=quiet .
+        run: mise x aqua:Kampfkarren/selene@0.33.0 -- selene --display-style=quiet .
 
   flake-check:
     runs-on: ubuntu-latest
