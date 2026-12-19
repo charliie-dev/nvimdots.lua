@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -47,14 +47,17 @@ jobs:
 
       - name: Run lazy update
         if: ${{ steps.check_lockfile.outputs.files_exists == 'true' }}
-        timeout-minutes: 5
+        # A single blink.cmp cargo build (main branch, no prebuilt binary) can itself run past
+        # 5 minutes on a busy runner. 15 minutes leaves headroom for one build plus the plugin
+        # installs; the job limit is 20.
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           # Move (not copy) the lockfile aside: startup install honours the lockfile, so with it
           # present every plugin is built at the locked commit and rebuilt after `Lazy! update`
-          # moves it. blink.cmp (main branch, no prebuilt binary) compiles via cargo for ~2 min,
-          # and two builds overrun the 5-minute step timeout. Without the lockfile, install
-          # checks out the latest commit and update leaves it untouched, so it builds once.
+          # moves it. blink.cmp compiles via cargo, so building it twice would waste most of the
+          # step budget. Without the lockfile, install checks out the latest commit and update
+          # leaves it untouched, so it builds once.
           mv lazy-lock.json lazy-lock.json.before
           XDG_CONFIG_HOME="$(dirname "$GITHUB_WORKSPACE")" \
           NVIM_APPNAME="$(basename "$GITHUB_WORKSPACE")" \

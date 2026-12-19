@@ -32,6 +32,7 @@ local function get_map(mode, lhs)
 				script = map.script == 1,
 				silent = map.silent == 1,
 				nowait = map.nowait == 1,
+				desc = map.desc,
 				buffer = true,
 			}
 		end
@@ -49,6 +50,7 @@ local function get_map(mode, lhs)
 				script = map.script == 1,
 				silent = map.silent == 1,
 				nowait = map.nowait == 1,
+				desc = map.desc,
 				buffer = false,
 			}
 		end
@@ -116,7 +118,7 @@ function M.amend(cond, global_flag, mode, lhs, rhs, opts)
 				if type(rhs) == "function" then
 					rhs()
 				else
-					-- NOTE: "in" = noremap insert mode; assumes all amended rhs should be noremap
+					-- NOTE: "in" = noremap, inserted at the start of typeahead; assumes all amended rhs should be noremap
 					vim.api.nvim_feedkeys(termcodes(rhs), "in", false)
 				end
 			else
@@ -128,7 +130,7 @@ end
 
 ---Replace existing keymaps.
 ---Each entry is a tuple: { mode, lhs, rhs, opts? }
----Pass `false` as an entry to delete a mapping.
+---Set `rhs` to `false` (or leave it nil) to delete a mapping without adding a new one.
 ---@param mappings table[] @List of { mode, lhs, rhs, opts? } tuples
 function M.replace(mappings)
 	for _, entry in ipairs(mappings) do

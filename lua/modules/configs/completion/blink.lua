@@ -52,8 +52,8 @@ local opts = {
 		},
 	},
 
-	-- Command-line window (`q:` / `q?`). Only `enabled` is configurable; its
-	-- sources and menu behavior are fixed by blink.cmp's own `cmdwin` override.
+	-- Command-line window (`q:` / `q?`). Only `enabled` is configurable; it uses the
+	-- top-level `sources.default` (blink.cmp adds `cmdline`) and `completion` settings.
 	cmdwin = { enabled = true },
 
 	term = { enabled = false },

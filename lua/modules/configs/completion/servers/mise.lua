@@ -1,5 +1,5 @@
 -- `mise lsp`: diagnostics, completion and hover for the config files mise loads, from the schema
--- of the installed mise. nvim-lspconfig has no definition for it. root_dir attaches it only to
+-- of the installed mise. This overrides nvim-lspconfig's root_markers: root_dir attaches it only to
 -- mise config files, so other TOML buffers do not start a server that ignores them.
 local is_mise_config = require("modules.utils.mise").is_config
 

@@ -63,8 +63,8 @@ completion["saghen/blink.cmp"] = {
 	opts_extend = { "sources.default" },
 }
 
--- Adding *nvim config dir*, *nvim runtime dir*, *all plugin dir(with /lua dir)* to get
--- hover docs and function signatures, but it takes too much time to load all dirs, use it if needed.
+-- lazydev gives lua_ls the Neovim runtime, lazy.nvim, the luv types and, on demand, the plugins a
+-- buffer requires (configs/completion/lazydev.lua), instead of loading every plugin directory.
 completion["folke/lazydev.nvim"] = {
 	lazy = true,
 	ft = "lua",

@@ -10,21 +10,16 @@ local createdir = function()
 		global.cache_dir .. "/tags",
 		global.cache_dir .. "/undo",
 	}
-	-- Only check whether cache_dir exists, this would be enough.
-	if not vim.uv.fs_stat(global.cache_dir) then
-		vim.fn.mkdir(global.cache_dir, "p")
-		for _, dir in pairs(data_dirs) do
-			if not vim.uv.fs_stat(dir) then
-				vim.fn.mkdir(dir, "p")
-			end
+	-- Check each subdir: vim.loader.enable() in init.lua already creates cache_dir itself.
+	for _, dir in ipairs(data_dirs) do
+		if not vim.uv.fs_stat(dir) then
+			vim.fn.mkdir(dir, "p")
 		end
 	end
 end
 
 local leader_map = function()
 	vim.g.mapleader = ","
-	-- Below lines is only needed when leader is set to <Space>
-	vim.keymap.set({ "n", "x" }, " ", "", { noremap = true })
 end
 
 local clipboard_config = function()
@@ -121,6 +116,7 @@ local load_core = function()
 	require("core.event")
 	vim.api.nvim_set_option_value("background", settings.background, {})
 	require("core.pack")
+	require("core.filetype")
 	require("keymap")
 end
 

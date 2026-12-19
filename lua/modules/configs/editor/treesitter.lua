@@ -43,7 +43,7 @@ return function()
 	end
 
 	-- Install missing parser files. get_installed() without a type also counts leftover query
-	-- directories, so a parser whose .so is gone was never reinstalled; check parser files only and
+	-- directories, so a parser whose .so is gone would never be reinstalled; check parser files only and
 	-- force those. Buffers opened before the install finished get Treesitter once it completes.
 	vim.schedule(function()
 		local ts = require("nvim-treesitter")

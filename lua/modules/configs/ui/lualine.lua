@@ -84,10 +84,10 @@ return function()
 			return path
 		end,
 		---Generate <func>`color` for any component
-		---@param fg string @Foreground hl group
+		---@param fg string @Foreground palette color name
 		---@param gen_bg boolean @Generate guibg from hl group |StatusLine|?
 		---@param special_nobg boolean @Disable guibg for transparent backgrounds?
-		---@param bg string? @Background hl group
+		---@param bg string? @Background palette color name
 		---@param gui string? @GUI highlight arguments
 		---@return fun():lualine_hlgrp?
 		gen_hl = function(fg, gen_bg, special_nobg, bg, gui)

@@ -9,7 +9,7 @@ editor["sindrets/diffview.nvim"] = {
 editor["nvim-mini/mini.align"] = {
 	lazy = true,
 	event = { "CursorHold", "CursorHoldI" },
-	-- Also load on the first alignment key: before the first idle, `gea` was a native `ge` motion
+	-- Also load on the first alignment key: before the first idle, `gea` is a native `ge` motion
 	-- followed by `a` (append). Keep in sync with the mappings in configs/editor/align.lua.
 	keys = {
 		{ "gea", mode = { "n", "x" }, desc = "edit: Align" },
@@ -135,12 +135,6 @@ editor["charliie-dev/hmts.nvim"] = {
 	dependencies = { "nvim-treesitter/nvim-treesitter" },
 }
 
-editor["bezhermoso/tree-sitter-ghostty"] = {
-	lazy = true,
-	ft = "ghostty",
-	build = "make nvim_install",
-}
-
 editor["danymat/neogen"] = {
 	lazy = true,
 	cmd = "Neogen",
@@ -148,9 +142,7 @@ editor["danymat/neogen"] = {
 }
 
 editor["nvim-treesitter/nvim-treesitter"] = {
-	-- lazy = true,
 	lazy = false,
-	-- event = "BufReadPre",
 	branch = "main",
 	build = function()
 		local toolchain = require("modules.utils.treesitter")

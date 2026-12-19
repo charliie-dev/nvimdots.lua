@@ -47,7 +47,7 @@ return function()
 		},
 	})
 
-	-- Registered after flash's own ColorScheme handler so the override wins after a theme change
+	-- A theme change clears FlashLabel and flash only restores its default link; reapply the override
 	vim.api.nvim_create_autocmd("ColorScheme", {
 		group = vim.api.nvim_create_augroup("FlashLabelHl", { clear = true }),
 		callback = set_label_hl,

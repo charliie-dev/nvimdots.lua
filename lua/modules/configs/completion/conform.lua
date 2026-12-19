@@ -210,7 +210,7 @@ return function()
 			if format_modifications(bufnr) then
 				return
 			end
-			-- Fall through to full format if no hunks found
+			-- Fall through to full format when gitsigns is missing, there are no hunks, or a hunk failed
 		end
 
 		return {}

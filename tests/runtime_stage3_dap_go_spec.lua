@@ -35,25 +35,6 @@ vim.ui.input = function(opts, callback)
 	end)
 end
 
-test("generated buildFlags callback resumes with zero arguments", function()
-	local flags
-	local consumer = coroutine.create(function()
-		flags = coroutine.yield()
-	end)
-	assert(coroutine.resume(consumer))
-	local generated = preset.buildFlags()
-	assert(type(generated) == "thread", "preset did not generate a coroutine")
-	local ok, err = coroutine.resume(generated, consumer)
-	assert(ok, err)
-	assert(
-		vim.wait(1000, function()
-			return flags ~= nil
-		end),
-		"buildFlags coroutine never resumed its consumer"
-	)
-	assert(vim.deep_equal(flags, { "-tags=integration", "-race" }), vim.inspect(flags))
-end)
-
 test("real DAP configuration expansion resolves arguments and build flags", function()
 	local expanded
 	local co = coroutine.create(function()

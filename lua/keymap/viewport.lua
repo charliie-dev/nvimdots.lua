@@ -26,7 +26,7 @@ set("n", "<A-8>", "<Cmd>BufferLineGoToBuffer 8<CR>", { silent = true, desc = "bu
 set("n", "<A-9>", "<Cmd>BufferLineGoToBuffer 9<CR>", { silent = true, desc = "buffer: Goto 9" })
 
 -- Builtin: Tab
--- Under <leader>: a bare `t` prefix made Flash's `t` motion wait and turned a quick `tn` into :tabnew.
+-- Under <leader>: a bare `t` prefix makes Flash's `t` motion wait and turns a quick `tn` into :tabnew.
 set("n", "<leader>tn", "<Cmd>tabnew<CR>", { silent = true, desc = "tab: New" })
 set("n", "<leader>tk", "<Cmd>tabnext<CR>", { silent = true, desc = "tab: Next" })
 set("n", "<leader>tj", "<Cmd>tabprevious<CR>", { silent = true, desc = "tab: Prev" })

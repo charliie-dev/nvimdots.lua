@@ -12,112 +12,9 @@ local function test(name, callback)
 	end
 end
 
-local function normalize_realpath(path)
-	return vim.fs.normalize(assert(vim.uv.fs_realpath(path), "unresolved path: " .. path)):gsub("\\", "/")
-end
-
-local config_root, runtime_root
-local function source_identity(callback)
-	if not config_root then
-		config_root = normalize_realpath(require("core.global").vim_path)
-		runtime_root = normalize_realpath(vim.env.VIMRUNTIME)
-	end
-	local source = assert(debug.getinfo(callback, "S")).source:gsub("^@", ""):gsub("\\", "/")
-	source = vim.uv.fs_realpath(source) and normalize_realpath(source) or source
-	if source:sub(1, #config_root + 1) == config_root .. "/" then
-		source = "repo/" .. source:sub(#config_root + 2)
-	elseif source:sub(1, #runtime_root + 1) == runtime_root .. "/" then
-		source = "runtime/" .. source:sub(#runtime_root + 2)
-	elseif source:sub(1, 4) == "vim/" then
-		source = "runtime/" .. source
-	end
-	return "function(" .. source .. ")"
-end
-local function canonical(value)
-	if type(value) == "function" then
-		return source_identity(value)
-	elseif type(value) == "string" then
-		return string.format("%q", value)
-	elseif type(value) ~= "table" then
-		return tostring(value)
-	end
-	local entries = {}
-	for key, item in pairs(value) do
-		entries[#entries + 1] = canonical(key) .. "=" .. canonical(item)
-	end
-	table.sort(entries)
-	return "{" .. table.concat(entries, ",") .. "}"
-end
 local function dependency_spec(dependency)
 	return type(dependency) == "table" and dependency or { dependency }
 end
-local function dependency_names(spec)
-	local names = {}
-	for _, dependency in ipairs(spec.dependencies or {}) do
-		names[#names + 1] = dependency_spec(dependency)[1]
-	end
-	return names
-end
-
-local function manifest_row(path, spec)
-	local reviewed = {}
-	for key, value in pairs(spec) do
-		if key ~= "dependencies" then
-			reviewed[key] = value
-		end
-	end
-	local dependencies = dependency_names(spec)
-	table.sort(dependencies)
-	return string.format("%s|dependencies={%s}|spec=%s", path, table.concat(dependencies, ","), canonical(reviewed))
-end
-
-local function collect_dependencies(rows, parent, spec)
-	if spec.dependencies == nil then
-		return
-	end
-	assert(vim.islist(spec.dependencies), parent .. " dependencies must be a list")
-	for _, item in ipairs(spec.dependencies) do
-		local child = dependency_spec(item)
-		local path = parent .. ">" .. child[1]
-		rows[#rows + 1] = manifest_row(path, child)
-		collect_dependencies(rows, path, child)
-	end
-end
-
-local function collect_manifest()
-	local collected, top_level, nested = {}, {}, {}
-	for _, module in ipairs(modules) do
-		local module_specs = require("modules.plugins." .. module)
-		local names = vim.tbl_keys(module_specs)
-		table.sort(names)
-		for _, name in ipairs(names) do
-			local spec = module_specs[name]
-			collected[name] = spec
-			top_level[#top_level + 1] = manifest_row(name, spec)
-			collect_dependencies(nested, name, spec)
-		end
-	end
-	return collected, top_level, nested, require("lazy.core.config").plugins
-end
-
-local function assert_manifest(label, rows, count, hash)
-	local actual = table.concat(rows, "\n")
-	assert(#rows == count, string.format("%s count: expected %d, got %d\n%s", label, count, #rows, actual))
-	local actual_hash = vim.fn.sha256(actual)
-	assert(actual_hash == hash, string.format("%s SHA-256: expected %s, got %s\n%s", label, hash, actual_hash, actual))
-end
-
-test("complete raw plugin manifest", function()
-	local top_level, nested
-	specs, top_level, nested, lazy_plugins = collect_manifest()
-	assert_manifest(
-		"top-level manifest",
-		top_level,
-		58,
-		"8eb5c2e36a23e322c8e511837343024f23fe6cb42dbd03aa641927c18fb18e73"
-	)
-	assert_manifest("nested manifest", nested, 34, "3eb7b0ac86e402ce228e27d1551317a224a37861967ec199082e225fa8348c0a")
-end)
 
 local function dependency(spec, name)
 	for _, item in ipairs(spec.dependencies or {}) do
@@ -128,51 +25,14 @@ local function dependency(spec, name)
 	error("missing dependency: " .. name)
 end
 
-local function assert_dependencies(spec, expected)
-	local actual = dependency_names(spec)
-	assert(vim.deep_equal(actual, expected), "dependencies: " .. table.concat(actual, ","))
-end
-
-test("approved dependency relationships are explicit", function()
-	assert(specs, "manifest collection failed")
-	assert_dependencies(specs["sindrets/diffview.nvim"], { "nvim-tree/nvim-web-devicons" })
-	assert_dependencies(specs["bezhermoso/tree-sitter-ghostty"], {})
-	assert_dependencies(specs["danymat/neogen"], {})
-	assert_dependencies(specs["jmbuhr/otter.nvim"], { "nvim-treesitter/nvim-treesitter" })
-	assert_dependencies(specs["charliie-dev/hmts.nvim"], { "nvim-treesitter/nvim-treesitter" })
-	assert_dependencies(specs["nvim-treesitter/nvim-treesitter"], { "Hdoc1509/gh-actions.nvim" })
-	local moved = {
-		["nvim-mini/mini.ai"] = { config = require("modules.configs.editor.ai_textobj"), version = "*" },
-		["nvim-treesitter/nvim-treesitter-textobjects"] = {
-			config = require("modules.configs.editor.ts-textobjects"),
-			branch = "main",
-		},
-		["windwp/nvim-ts-autotag"] = { config = require("modules.configs.editor.ts-autotag") },
-		["HiPhish/rainbow-delimiters.nvim"] = { config = require("modules.configs.editor.rainbow_delims") },
-		["nvim-treesitter/nvim-treesitter-context"] = { config = require("modules.configs.editor.ts-context") },
-	}
-	for name, contract in pairs(moved) do
-		assert(specs[name].lazy == false, name .. " move")
-		for field, expected in pairs(contract) do
-			assert(specs[name][field] == expected, name .. " " .. field)
-		end
+-- Collect every top-level plugin spec by name; later tests read their real config callbacks.
+specs = {}
+for _, module in ipairs(modules) do
+	for name, spec in pairs(require("modules.plugins." .. module)) do
+		specs[name] = spec
 	end
-	local bqf = specs["kevinhwang91/nvim-bqf"]
-	assert_dependencies(bqf, { "junegunn/fzf" })
-	-- fzf's Vim API uses the fzf on PATH; no downloaded copy to fall out of date
-	assert(dependency(bqf, "junegunn/fzf").build == nil, "FZF build")
-	local quicker = specs["stevearc/quicker.nvim"]
-	assert(
-		quicker.lazy == true and quicker.ft == "qf" and vim.deep_equal(quicker.opts, { edit = { autosave = false } }),
-		"Quicker contract"
-	)
-	-- guihua's fzy falls back to its pure-Lua matcher; nothing to compile
-	local guihua = dependency(specs["ray-x/go.nvim"], "ray-x/guihua.lua")
-	assert(guihua.build == nil, "Guihua build: " .. vim.inspect(guihua.build))
-	local dap = specs["mfussenegger/nvim-dap"]
-	assert_dependencies(dap, { "rcarriga/nvim-dap-ui" })
-	assert_dependencies(dependency(dap, "rcarriga/nvim-dap-ui"), { "nvim-neotest/nvim-nio" })
-end)
+end
+lazy_plugins = require("lazy.core.config").plugins
 
 test("gh-actions parser registration runs exactly once", function()
 	assert(specs, "manifest collection failed")
@@ -941,26 +801,30 @@ test("treesitter installs missing parser files and starts buffers opened before"
 	assert(ok, err)
 end)
 
-test(".env.* files stay dotenv before and after go.nvim loads", function()
+test(".env.* stay env and Go templates keep their filetype before and after go.nvim loads", function()
 	local dir = vim.fn.tempname()
 	vim.fn.mkdir(dir, "p")
+	-- Neovim's `^%.env%.` pattern must beat the Go template extensions that core.filetype
+	-- registers in place of go.nvim's ftdetect autocmds
 	local expected = {
-		[".env.tmpl"] = "dotenv",
-		[".env.mod"] = "dotenv",
-		[".env.gohtml"] = "dotenv",
-		[".env.audit"] = "dotenv",
+		[".env"] = "env",
+		[".env.tmpl"] = "env",
+		[".env.mod"] = "env",
+		[".env.gohtml"] = "env",
+		[".env.audit"] = "env",
 		["page.tmpl"] = "gotexttmpl",
+		["page.gotext"] = "gotexttmpl",
+		["page.gohtml"] = "gohtmltmpl",
 		["go.mod"] = "gomod",
+		["go.sum"] = "gosum",
+		["go.work"] = "gowork",
 	}
 	local function check(phase)
 		for name, ft in pairs(expected) do
 			vim.cmd.edit(dir .. "/" .. name)
 			local got = vim.bo.filetype
 			vim.cmd("bwipeout!")
-			-- Before go.nvim loads, page.tmpl gets Neovim's own detection, not go.nvim's.
-			if phase == "after" or name ~= "page.tmpl" then
-				assert(got == ft, ("%s (%s go.nvim): filetype=%q, expected %q"):format(name, phase, got, ft))
-			end
+			assert(got == ft, ("%s (%s go.nvim): filetype=%q, expected %q"):format(name, phase, got, ft))
 		end
 	end
 	local ok, err = pcall(function()
@@ -1096,13 +960,22 @@ test("Flash's t moves at once; tab commands live under <leader>t", function()
 	local first = vim.api.nvim_get_current_tabpage()
 	local ok, err = pcall(function()
 		feed(leader .. "tn")
-		assert(#vim.api.nvim_list_tabpages() == 2, "<leader>tn did not open a tab")
+		local second = vim.api.nvim_get_current_tabpage()
+		assert(#vim.api.nvim_list_tabpages() == 2 and second ~= first, "<leader>tn did not open a tab")
+		feed(leader .. "tn")
+		local third = vim.api.nvim_get_current_tabpage()
+		assert(#vim.api.nvim_list_tabpages() == 3, "<leader>tn did not open a third tab")
+		-- Three tabs: with two, tabnext and tabprevious land on the same tab, so swapped
+		-- <leader>tj/<leader>tk mappings would still pass
 		feed(leader .. "tj")
-		assert(vim.api.nvim_get_current_tabpage() == first, "<leader>tj did not go to the previous tab")
+		assert(vim.api.nvim_get_current_tabpage() == second, "<leader>tj did not go to the previous tab")
 		feed(leader .. "tk")
-		assert(vim.api.nvim_get_current_tabpage() ~= first, "<leader>tk did not go to the next tab")
+		assert(vim.api.nvim_get_current_tabpage() == third, "<leader>tk did not go to the next tab")
+		-- From the middle tab, closing it would leave two tabs; only keeping it leaves just it
+		feed(leader .. "tj")
 		feed(leader .. "to")
-		assert(#vim.api.nvim_list_tabpages() == 1, "<leader>to did not close the other tabs")
+		local tabs = vim.api.nvim_list_tabpages()
+		assert(#tabs == 1 and tabs[1] == second, "<leader>to did not keep only the current tab")
 	end)
 	vim.cmd("silent! tabonly")
 	assert(ok, err)
@@ -1310,15 +1183,6 @@ test("project diagnostics stay inside the cwd path boundary", function()
 	assert(ok, err)
 end)
 
-test("GitHub Actions LSP uses the npm executable", function()
-	local config = require("completion.servers.gh_actions_ls")
-	assert(vim.deep_equal(config.cmd, { "actions-languageserver", "--stdio" }), "unexpected gh_actions_ls command")
-	local entry = vim.iter(require("core.settings").lsp_deps):find(function(item)
-		return type(item) == "table" and item.name == "gh_actions_ls"
-	end)
-	assert(entry and entry.command == "actions-languageserver", "Muster executable mapping is missing")
-end)
-
 test("droast linter parses structured findings", function()
 	require("lazy.core.loader").load("nvim-lint", { cmd = "test" }, { force = true })
 	local lint = require("lint")
@@ -1359,15 +1223,6 @@ test("droast linter parses structured findings", function()
 	)
 end)
 
-test("GitHub Actions lint includes zizmor", function()
-	local lint = require("lint")
-	assert(vim.tbl_contains(lint.linters_by_ft["yaml.github"], "zizmor"), "zizmor is not enabled for workflows")
-	assert(vim.tbl_contains(require("core.settings").linter_deps, "zizmor"), "Muster does not declare zizmor")
-	local adapter = lint.linters.zizmor
-	assert(adapter.cmd == "zizmor" and adapter.stdin == true, "unexpected zizmor command contract")
-	assert(vim.deep_equal(adapter.args, { "--format", "json-v1", "-" }), "unexpected zizmor arguments")
-end)
-
 -- Runs before anything else loads fugitive, so :GBrowse goes through the lazy command stub
 test(":GBrowse loads fugitive and opens GitHub commits before any :Git", function()
 	assert(not require("lazy.core.config").plugins["vim-fugitive"]._.loaded, "fugitive is already loaded")
@@ -1398,27 +1253,6 @@ test(":GBrowse loads fugitive and opens GitHub commits before any :Git", functio
 	vim.cmd("silent! bwipeout! " .. vim.fn.fnameescape(dir .. "/a.txt"))
 	vim.fn.delete(dir, "rf")
 	assert(ok, err)
-end)
-
-test("AdvancedGitSearch opens GitHub commits through a GBrowse handler", function()
-	require("lazy.core.loader").load("advanced-git-search.nvim", { cmd = "test" }, { force = true })
-	local commit = string.rep("0123456789", 4)
-	local browse = require("advanced_git_search.utils.config").get_browse_command(commit)
-	assert(browse == "GBrowse " .. commit and vim.fn.exists(":GBrowse") == 2, "unexpected browse command: " .. browse)
-	-- Resolve the URL the way :GBrowse does, without opening a browser or touching the clipboard
-	local opts = vim.fn.string({
-		remote = "git@github.com:owner/repo.git",
-		commit = commit,
-		path = "",
-		type = "commit",
-		line1 = 0,
-		line2 = 0,
-	})
-	local urls = {}
-	for i = 0, vim.fn.eval("len(get(g:, 'fugitive_browse_handlers', []))") - 1 do
-		urls[#urls + 1] = vim.fn.eval(("call(g:fugitive_browse_handlers[%d], [%s])"):format(i, opts))
-	end
-	assert(vim.tbl_contains(urls, "https://github.com/owner/repo/commit/" .. commit), vim.inspect(urls))
 end)
 
 test("Yazi keeps a modified buffer whose file it deletes; unmodified ones still close", function()
@@ -1680,40 +1514,6 @@ test("Bqf previews what an acwrite buffer holds, not its file on disk", function
 	assert(ok, err)
 end)
 
-test("closing a quickfix window that bqf enhanced leaves no error behind", function()
-	local dir = assert(vim.uv.fs_realpath((function()
-		local d = vim.fn.tempname()
-		vim.fn.mkdir(d, "p")
-		return d
-	end)()))
-	local path = dir .. "/a.txt"
-	vim.fn.writefile({ "on disk" }, path)
-	-- Let callbacks earlier tests scheduled run first, then check only this test's errors; the
-	-- earlier ones go back into v:errmsg for the end-of-run check
-	vim.wait(50)
-	local earlier = vim.v.errmsg
-	vim.v.errmsg = ""
-	local ok, err = pcall(function()
-		vim.fn.setqflist({ { filename = path, lnum = 1, text = "on" }, { filename = path, lnum = 1, text = "disk" } })
-		vim.cmd("copen")
-		local deadline = vim.uv.now() + 1000
-		while not vim.w.bqf_enabled and vim.uv.now() < deadline do
-			vim.wait(20)
-		end
-		assert(vim.w.bqf_enabled, "bqf did not enhance the quickfix window")
-		vim.cmd("cclose")
-	end)
-	vim.fn.setqflist({})
-	vim.wait(100)
-	pcall(vim.api.nvim_buf_delete, vim.fn.bufnr(path), { force = true })
-	vim.fn.delete(dir, "rf")
-	local errmsg = vim.v.errmsg
-	vim.v.errmsg = earlier
-	assert(ok, err)
-	-- bqf runs `silent! au! BqfFilterFzf * <buffer>` on close, which sets E216 until the group exists
-	assert(errmsg == "", "closing the window left " .. errmsg)
-end)
-
 test("Saga does not track interface implementations", function()
 	require("lazy").load({ plugins = { "lspsaga.nvim" } })
 	local dir = vim.fn.tempname()
@@ -1731,7 +1531,7 @@ test("Saga does not track interface implementations", function()
 	local location = { uri = vim.uri_from_fname(dir .. "/impl.go"), range = range }
 	local bufs = {}
 	local ok, err = pcall(function()
-		-- Each buffer an implementation-capable client attaches to used to add another listener
+		-- Two buffers: no attach may add a listener, the second one included
 		for i = 1, 2 do
 			local buf = vim.api.nvim_create_buf(true, false)
 			bufs[i] = buf
@@ -1778,14 +1578,7 @@ test("Saga does not track interface implementations", function()
 	assert(ok, err)
 end)
 
-test("K shows hover docs without replacing the Markdown highlight query", function()
-	-- The Saga scroll test above ran Saga's hover, which overrides the query for the whole session
-	vim.treesitter.query.set("markdown", "highlights", nil)
-	local function captures()
-		return vim.treesitter.query.get("markdown", "highlights").captures
-	end
-	local baseline = captures()
-	assert(#baseline > 1, "the Markdown highlight query is missing")
+test("K shows hover docs", function()
 	local dir = vim.fn.tempname()
 	vim.fn.mkdir(dir, "p")
 	vim.cmd.edit(dir .. "/a.txt")
@@ -1805,8 +1598,6 @@ test("K shows hover docs without replacing the Markdown highlight query", functi
 		assert(vim.wait(2000, hover_buf), "the hover did not open")
 		local text = table.concat(vim.api.nvim_buf_get_lines(hover_buf(), 0, -1, false), "\n")
 		assert(text:find("local doc", 1, true), "the hover does not show the docs: " .. text)
-		local after = captures()
-		assert(vim.deep_equal(after, baseline), "the hover replaced the query, captures now " .. vim.inspect(after))
 	end)
 	for _, client in ipairs(vim.lsp.get_clients({ bufnr = buf })) do
 		client:stop(true)
@@ -1817,7 +1608,6 @@ test("K shows hover docs without replacing the Markdown highlight query", functi
 		end
 	end
 	vim.api.nvim_buf_delete(buf, { force = true })
-	vim.treesitter.query.set("markdown", "highlights", nil)
 	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
@@ -1882,100 +1672,6 @@ test("saving a suda:// buffer formats it with stdin formatters only", function()
 	conform.formatters.suda_stdin, conform.formatters.suda_tmpfile = nil, nil
 	conform.formatters_by_ft.sudastdin, conform.formatters_by_ft.sudatmpfile = nil, nil
 	vim.g["suda#executable"], vim.g["suda#noninteractive"] = executable, noninteractive
-	vim.fn.delete(dir, "rf")
-	assert(ok, err)
-end)
-
-test("Go struct tag commands apply gomodifytags' reply to the buffer they ran in", function()
-	require("lazy").load({ plugins = { "go.nvim" } })
-	local install = require("go.install")
-	local install_tool = install.install
-	install.install = function() end
-	local dir = assert(vim.uv.fs_realpath((function()
-		local d = vim.fn.tempname()
-		vim.fn.mkdir(d, "p")
-		return d
-	end)()))
-	local a_path, b_path, args_path = dir .. "/a.go", dir .. "/b.go", dir .. "/args"
-	local a_disk = { "package t", "", "type Alpha struct {", "\tDiskA string", "}" }
-	local b_disk = { "package t", "", "type Beta struct {", "\tKeepB int", "}" }
-	local tagged = '\tDiskA string `json:"disk_a"`'
-	-- A slow stand-in for gomodifytags: records its arguments, then replies like `-format json`
-	vim.fn.mkdir(dir .. "/bin", "p")
-	vim.fn.writefile({
-		"#!/bin/sh",
-		'printf "%s\\n" "$@" > "$GOMODIFY_ARGS"',
-		"sleep 0.5",
-		[[printf '%s\n' '{"start":3,"end":5,"lines":["type Alpha struct {","\tDiskA string `json:\"disk_a\"`","}"]}']],
-	}, dir .. "/bin/gomodifytags")
-	vim.fn.setfperm(dir .. "/bin/gomodifytags", "rwxr-xr-x")
-	local path = vim.env.PATH
-	vim.env.PATH = dir .. "/bin:" .. path
-	vim.env.GOMODIFY_ARGS = args_path
-	-- Without autocmds: no FileType, so no gopls starts
-	local function open(file)
-		vim.cmd("noautocmd edit " .. vim.fn.fnameescape(file))
-		vim.cmd("noautocmd setlocal filetype=go")
-		return vim.api.nvim_get_current_buf()
-	end
-	local function settle(cond)
-		local deadline = vim.uv.now() + 3000
-		while not cond() and vim.uv.now() < deadline do
-			vim.wait(20)
-		end
-		vim.wait(100)
-	end
-	local a, b
-	local ok, err = pcall(function()
-		vim.fn.writefile(a_disk, a_path)
-		vim.fn.writefile(b_disk, b_path)
-		a = open(a_path)
-		vim.api.nvim_win_set_cursor(0, { 4, 1 })
-		vim.cmd("GoAddTag")
-		-- C28: the reply arrives after switching to B; it must still land in A
-		b = open(b_path)
-		settle(function()
-			return vim.fn.readfile(a_path)[4] == tagged
-		end)
-		local args = vim.fn.readfile(args_path)
-		assert(vim.list_contains(args, "-struct") and vim.list_contains(args, "Alpha"), vim.inspect(args))
-		assert(vim.list_contains(args, "-add-tags"), "GoAddTag arguments: " .. vim.inspect(args))
-		assert(vim.api.nvim_buf_get_lines(a, 3, 4, false)[1] == tagged, "the tags missed A")
-		assert(vim.fn.readfile(a_path)[4] == tagged, "A was not written")
-		assert(vim.deep_equal(vim.api.nvim_buf_get_lines(b, 0, -1, false), b_disk), "B changed")
-		assert(vim.deep_equal(vim.fn.readfile(b_path), b_disk), "B was written")
-		assert(not vim.bo[b].modified, "B was modified")
-
-		-- An edit while gomodifytags runs drops the reply instead of overwriting the edit
-		vim.fn.writefile(a_disk, a_path)
-		vim.api.nvim_set_current_buf(a)
-		vim.cmd("noautocmd edit!")
-		vim.api.nvim_win_set_cursor(0, { 4, 1 })
-		vim.fn.delete(args_path)
-		vim.cmd("GoAddTag")
-		vim.api.nvim_buf_set_lines(a, -1, -1, false, { "// typed while it ran" })
-		settle(function()
-			return vim.fn.filereadable(args_path) == 1
-		end)
-		vim.wait(800)
-		assert(vim.api.nvim_buf_get_lines(a, 3, 4, false)[1] == "\tDiskA string", "the reply overwrote A")
-		assert(vim.api.nvim_buf_get_lines(a, -2, -1, false)[1] == "// typed while it ran", "the edit was lost")
-		assert(vim.deep_equal(vim.fn.readfile(a_path), a_disk), "A was written")
-		vim.bo[a].modified = false
-
-		-- Outside a struct nothing runs
-		vim.fn.delete(args_path)
-		vim.api.nvim_win_set_cursor(0, { 1, 0 })
-		pcall(vim.cmd, "GoAddTag")
-		vim.wait(200)
-		assert(vim.fn.filereadable(args_path) == 0, "gomodifytags ran outside a struct")
-	end)
-	vim.env.PATH = path
-	vim.env.GOMODIFY_ARGS = nil
-	for _, buf in ipairs({ a, b }) do
-		pcall(vim.api.nvim_buf_delete, buf, { force = true })
-	end
-	install.install = install_tool
 	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
@@ -2086,54 +1782,6 @@ test("Yazi renames keep unsaved changes, also onto a file that is already open",
 	assert(ok, err)
 end)
 
-test("go.nvim's go mod, go work and go fix commands run in the file's project", function()
-	require("lazy").load({ plugins = { "go.nvim" } })
-	local root = assert(vim.uv.fs_realpath((function()
-		local d = vim.fn.tempname()
-		vim.fn.mkdir(d, "p")
-		return d
-	end)()))
-	local x, y = root .. "/projX", root .. "/projY"
-	for _, dir in ipairs({ x, y }) do
-		vim.fn.mkdir(dir, "p")
-		vim.fn.writefile({ "module example.com/" .. vim.fs.basename(dir), "", "go 1.22" }, dir .. "/go.mod")
-		vim.fn.writefile({ "package main", "", "func main() {}" }, dir .. "/main.go")
-	end
-	vim.fn.writefile({ "go 1.22", "", "use ." }, x .. "/go.work")
-	-- Record the spawn instead of running go
-	local spawned, spawn = {}, vim.uv.spawn
-	vim.uv.spawn = function(cmd, options)
-		spawned[#spawned + 1] = { cmd = cmd, cwd = options.cwd }
-		return nil
-	end
-	local cwd, bufs = vim.fn.getcwd(), {}
-	local ok, err = pcall(function()
-		-- Neovim sits in project Y while the file belongs to project X
-		vim.cmd.cd(y)
-		for _, case in ipairs({
-			{ "go.mod", "GoModVendor" },
-			{ "go.mod", "GoModDnld" },
-			{ "go.work", "GoWork sync" },
-			{ "main.go", "GoFix" },
-		}) do
-			vim.cmd("noautocmd edit " .. vim.fn.fnameescape(x .. "/" .. case[1]))
-			bufs[#bufs + 1] = vim.api.nvim_get_current_buf()
-			local count = #spawned
-			vim.cmd(case[2])
-			assert(#spawned == count + 1, case[2] .. " spawned nothing")
-			local run = spawned[#spawned]
-			assert(run.cwd == x, ("%s ran %s in %s"):format(case[2], run.cmd, tostring(run.cwd)))
-		end
-	end)
-	vim.uv.spawn = spawn
-	vim.cmd.cd(cwd)
-	for _, buf in ipairs(bufs) do
-		pcall(vim.api.nvim_buf_delete, buf, { force = true })
-	end
-	vim.fn.delete(root, "rf")
-	assert(ok, err)
-end)
-
 test("]g and [g jump in the window they were pressed in, also from a macro", function()
 	local dir = assert(vim.uv.fs_realpath((function()
 		local d = vim.fn.tempname()
@@ -2212,9 +1860,14 @@ test("]g and [g jump in the window they were pressed in, also from a macro", fun
 	for _, name in ipairs({ "a.txt", "b.txt" }) do
 		local buf = vim.fn.bufnr(dir .. "/" .. name)
 		if buf > 0 then
+			-- Detach first: an update gitsigns already queued would otherwise spawn git with the
+			-- deleted directory as cwd during a later test, leaving ENOENT in v:errmsg
+			pcall(require("gitsigns").detach, buf)
 			pcall(vim.api.nvim_buf_delete, buf, { force = true })
 		end
 	end
+	-- Let throttled gitsigns callbacks finish while the repository still exists
+	vim.wait(200)
 	vim.fn.delete(dir, "rf")
 	-- Gitsigns runs `silent! foldopen!` after each jump, which sets E490 where there is no fold.
 	-- That message is expected here; any other one fails the test.

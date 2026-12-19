@@ -21,7 +21,7 @@ M.lsp_hover_or_dap = function()
 		require("dapui").eval()
 	else
 		-- Native hover: Saga's hover_doc replaces the Markdown highlight query for every buffer.
-		-- Size and border follow the old Saga hover
+		-- Size matches the Lspsaga hover settings (configs/completion/lspsaga.lua)
 		vim.lsp.buf.hover({
 			border = "single",
 			max_width = math.floor(vim.o.columns * 0.45),
