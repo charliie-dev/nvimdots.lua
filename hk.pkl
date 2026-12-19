@@ -23,14 +23,23 @@ steps {
   // the SHA pins that `arbitre update --pin-only --freeze --apply` writes
   ["arbitre"] {
     glob = List(".github/workflows/*.yml", ".github/actions/**/action.yml", ".github/dependabot.yml")
-    check = "arbitre {{files}}"
+    check = new CommandSpec {
+      command = "arbitre {{files}}"
+      effect = "read"
+    }
   }
   ["zizmor"] = Builtins.zizmor
   // markdownlint-cli2 reads .markdownlint.yml; no builtin covers it
   ["markdownlint"] {
     glob = List("**/*.md")
-    check = "markdownlint-cli2 {{files}}"
-    fix = "markdownlint-cli2 --fix {{files}}"
+    check = new CommandSpec {
+      command = "markdownlint-cli2 {{files}}"
+      effect = "read"
+    }
+    fix = new CommandSpec {
+      command = "markdownlint-cli2 --fix {{files}}"
+      effect = "write"
+    }
   }
   ["betterleaks"] = Builtins.betterleaks
 }
