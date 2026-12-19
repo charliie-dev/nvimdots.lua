@@ -734,9 +734,10 @@ test("otter picks up embedded languages added after the buffer opened", function
 	vim.wait(50)
 	vim.bo[buf].modified = false
 	vim.api.nvim_buf_delete(buf, { force = true })
-	-- nvim-ts-autotag detaches from every markdown buffer by deleting buffer maps it never set; the
-	-- caught "E31: No such mapping" still lands in v:errmsg. Clear only that so the spec-level errmsg
-	-- check keeps catching real errors.
+	-- Otter sets the python filetype again on its existing python buffer. The second FileType runs
+	-- python.vim's b:undo_ftplugin, whose `silent! nunmap <buffer> ]]` targets maps that
+	-- after/ftplugin/python.lua already removed, and `silent!` still leaves "E31: No such mapping" in
+	-- v:errmsg. Clear only that so the spec-level errmsg check keeps catching real errors.
 	if vim.v.errmsg == "E31: No such mapping" then
 		vim.v.errmsg = ""
 	end
