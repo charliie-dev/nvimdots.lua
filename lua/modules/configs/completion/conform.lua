@@ -236,7 +236,7 @@ return function()
 			javascript = { "prettier" },
 			javascriptreact = { "prettier" },
 			json = { "fixjson", "prettier" },
-			jsonc = {}, -- fixjson strips comments (prettier keeps them); format JSONC through jsonls via the LSP fallback
+			jsonc = { "prettier" }, -- not fixjson: it strips comments
 			lua = { "stylua" },
 			markdown = { "mdsf" },
 			nix = { "nixfmt", "statix" },
