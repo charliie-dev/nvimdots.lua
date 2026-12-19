@@ -720,6 +720,7 @@ test("otter picks up embedded languages added after the buffer opened", function
 		edit({ "```python", "y = 2", "```" })
 		assert(vim.deep_equal(languages(), { "lua", "python" }), "second language missed: " .. vim.inspect(languages()))
 		local lua_otter = require("otter.keeper").rafts[buf].buffers.lua
+		vim.wait(50) -- let the LSP start scheduled for the lua otter buffer run before otter deletes it
 		-- Remove the lua fence (lines 2-4): its language and otter buffer go away.
 		vim.api.nvim_buf_set_lines(buf, 1, 4, false, {})
 		vim.api.nvim_exec_autocmds("TextChanged", { buffer = buf, modeline = false })
@@ -728,6 +729,9 @@ test("otter picks up embedded languages added after the buffer opened", function
 		local otterls = vim.lsp.get_clients({ name = "otter-ls[" .. buf .. "]" })
 		assert(#otterls == 1, "otter-ls clients for the buffer: " .. #otterls)
 	end)
+	-- Let the LSP start that FileType scheduled for this buffer run before deleting it; on Neovim
+	-- 0.12 it otherwise fails with "Invalid buffer id" in v:errmsg
+	vim.wait(50)
 	vim.bo[buf].modified = false
 	vim.api.nvim_buf_delete(buf, { force = true })
 	-- nvim-ts-autotag detaches from every markdown buffer by deleting buffer maps it never set; the
@@ -909,6 +913,7 @@ test("mini.ai f and c select the Treesitter nodes behind af/if/ac/ic", function(
 		buffer("python", { "class Box:", "    def size(self):", "        return 1" })
 		assert(vim.deep_equal(selected({ 3, 8 }, "a", "c"), { 1, 1, 3, 16 }), "a c is not the whole class")
 	end)
+	vim.wait(50) -- let the scheduled LSP starts for these buffers run before they go
 	for _, buf in ipairs(buffers) do
 		vim.api.nvim_buf_delete(buf, { force = true })
 	end
@@ -1066,6 +1071,7 @@ test("an/in grow and shrink the selection by syntax node; mini.ai keeps al/il", 
 		assert(vim.deep_equal(selection(), parent), "in did not shrink back: " .. vim.inspect(selection()))
 	end)
 	feed("<Esc>")
+	vim.wait(50) -- let the scheduled LSP start for this buffer run before it goes
 	vim.api.nvim_buf_delete(buf, { force = true })
 	assert(ok, err)
 end)
@@ -1250,6 +1256,7 @@ test(":GBrowse loads fugitive and opens GitHub commits before any :Git", functio
 		assert(browsed == "https://github.com/owner/repo/commit/" .. commit, vim.inspect(browsed))
 	end)
 	vim.api.nvim_del_user_command("Browse")
+	vim.wait(50) -- let the scheduled LSP start for a.txt run before the buffer goes
 	vim.cmd("silent! bwipeout! " .. vim.fn.fnameescape(dir .. "/a.txt"))
 	vim.fn.delete(dir, "rf")
 	assert(ok, err)
@@ -1393,6 +1400,7 @@ test("rainbow delimiters follow the size and error thresholds as the buffer chan
 		assert(vim.g.rainbow_delimiters.condition(plain) == false, "a buffer without a parser was turned on")
 		assert(vim.b[plain].rainbow_condition == false, "the condition was not remembered")
 	end)
+	vim.wait(50) -- let the scheduled LSP starts for these buffers run before they go
 	for _, buf in ipairs(buffers) do
 		pcall(vim.api.nvim_buf_delete, buf, { force = true })
 	end
@@ -1506,6 +1514,9 @@ test("Bqf previews what an acwrite buffer holds, not its file on disk", function
 		check("ordinary file", 2, { "on disk" })
 	end)
 	pcall(require("bqf.preview.handler").close)
+	-- Let quicker add the virtual text it scheduled before the list is emptied: until
+	-- stevearc/quicker.nvim#78 lands, emptying first leaves "Invalid 'col'" in v:errmsg
+	vim.wait(50)
 	vim.cmd("silent! cclose")
 	vim.fn.setqflist({})
 	pcall(vim.api.nvim_buf_delete, src, { force = true })
