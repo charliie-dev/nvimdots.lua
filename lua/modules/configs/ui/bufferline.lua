@@ -35,7 +35,6 @@ return function()
 				},
 			},
 		},
-		-- Change bufferline's highlights here! See `:h bufferline-highlights` for detailed explanation.
 		highlights = function()
 			if not (vim.g.colors_name or ""):find("catppuccin") then
 				return {}

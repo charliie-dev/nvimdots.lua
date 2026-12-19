@@ -32,14 +32,16 @@ local M = {}
 ---@type nil|palette
 local palette = nil
 
--- Indicates if autocmd for refreshing the builtin palette has already been registered
+-- init_palette() runs on every get_palette() call and from its own ColorScheme callback, so the
+-- autocmd must be created only once
 ---@type boolean
 local _has_autocmd = false
 
----Initialize the palette
+---Return the cached palette, building it when empty: catppuccin's palette while a catppuccin
+---colorscheme is active, the builtin colors otherwise, with `palette_overwrite` from core.settings on top
 ---@return palette
 local function init_palette()
-	-- Reinitialize the palette on event `ColorScheme`
+	-- catppuccin's palette depends on the active flavour, so a colorscheme switch invalidates the cache
 	if not _has_autocmd then
 		_has_autocmd = true
 		vim.api.nvim_create_autocmd("ColorScheme", {
@@ -299,7 +301,8 @@ function M.tobool(value)
 	end
 end
 
---- Function to recursively merge src into dst
+--- A function value receives the existing table and returns its replacement; `dashboard_image` is
+--- replaced, not extended, so a user header does not stack under the default one
 --- Unlike vim.tbl_deep_extend(), this function extends if the original value is a list
 ---@param dst table @Table which will be modified and appended to
 ---@param src table @Table from which values will be inserted
@@ -361,7 +364,7 @@ function M.load_plugin(plugin_name, opts, vim_plugin, setup_callback)
 			-- Return early if the user explicitly requires disabling plugin setup
 			return
 		elseif type(user_config) == "function" then
-			-- OK, setup as instructed by the user
+			-- Runs after the calling config has set its `vim.g.*` defaults, so the user's values win
 			user_config()
 		else
 			vim.notify(
@@ -379,13 +382,13 @@ function M.load_plugin(plugin_name, opts, vim_plugin, setup_callback)
 			return
 		else
 			setup_callback = setup_callback or require(plugin_name).setup
-			-- User config exists?
+			-- A user module that returns nothing makes `require` yield `true`, which lands in the error branch
 			if has_user_config then
-				-- Extend base config if the returned user config is a table
+				-- Mutates `opts` and appends to list values; to drop list items, return a function instead
 				if type(user_config) == "table" then
 					opts = tbl_recursive_merge(opts, user_config)
 					setup_callback(opts)
-				-- Replace base config if the returned user config is a function
+				-- Gets the default `opts` itself, not a copy; a non-table return skips setup without a message
 				elseif type(user_config) == "function" then
 					local user_opts = user_config(opts)
 					if type(user_opts) == "table" then
@@ -407,7 +410,6 @@ We received a `%s` for plugin <%s>.]],
 					)
 				end
 			else
-				-- Nothing provided... Fallback as default setup of the plugin
 				setup_callback(opts)
 			end
 		end

@@ -60,7 +60,6 @@ return function()
 			enable = true,
 			kinds = {
 				symbols = {
-					-- Type
 					Array = icons.type.Array,
 					Boolean = icons.type.Boolean,
 					Null = icons.type.Null,
@@ -69,7 +68,6 @@ return function()
 					String = icons.type.String,
 					Text = icons.type.String,
 
-					-- Kind
 					BreakStatement = icons.kind.Break,
 					Call = icons.kind.Call,
 					CaseStatement = icons.kind.Case,
@@ -115,10 +113,8 @@ return function()
 					Variable = icons.kind.Variable,
 					WhileStatement = icons.kind.Loop,
 
-					-- Microsoft-specific icons
 					Folder = icons.kind.Folder,
 
-					-- ccls-specific icons
 					Macro = icons.kind.Macro,
 					Terminal = icons.kind.Terminal,
 				},

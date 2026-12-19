@@ -1,6 +1,6 @@
 local autocmd = {}
 
--- Autoclose some filetype with <q>
+-- Transient windows: `q` closes them, and unlisting keeps their buffers out of :ls and :bnext
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = {
 		"qf",
@@ -21,12 +21,11 @@ vim.api.nvim_create_autocmd("FileType", {
 	end,
 })
 
--- Hold off on configuring anything related to the LSP until LspAttach
+-- LSP keymaps are set per attached buffer, so buffers without a client keep the native [d, ]d and K
 local mapping = require("keymap.lsp")
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("LspKeymapLoader", { clear = true }),
 	callback = function(event)
-		-- LSP Keymaps
 		-- Neovim's own `grn`/`gra` defaults are global, so the
 		-- buffer-local mappings below shadow them without needing a delete.
 		mapping.lsp(event.buf)
@@ -128,13 +127,16 @@ function autocmd.load_autocmds()
 
 	local definitions = {
 		bufs = {
-			-- Reload vim config automatically
+			-- Autocmd `*` also matches `/`, so this covers any *.vim or *.yaml under the config dir (today
+			-- only syntax/env.vim). Re-sourcing init.lua only gets lazy.nvim's "Re-sourcing your config is
+			-- not supported" warning.
 			{
 				"BufWritePost",
 				{ vim_path .. "/*.vim", vim_path .. "/*.yaml", vim_path .. "/vimrc" },
 				"nested source $MYVIMRC | redraw",
 			},
-			-- Reload Vim script automatically if setlocal autoread
+			-- Only a buffer-local 'autoread' (:setlocal autoread) counts: vim.bo reads nil for this
+			-- global-local option when just the global value from options.lua is set.
 			{
 				{ "BufWritePost", "FileWritePost" },
 				"*.vim",
@@ -154,7 +156,7 @@ function autocmd.load_autocmds()
 			{ "BufWritePre", "COMMIT_EDITMSG", no_undofile },
 		},
 		wins = {
-			-- Highlight current line only in focused window
+			-- Cursorline only in the focused window; dashboard, clap and preview windows keep their own setting
 			{
 				{ "WinEnter", "BufEnter", "InsertLeave" },
 				"*",

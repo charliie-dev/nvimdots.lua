@@ -82,9 +82,6 @@ tool["aaronhallaert/advanced-git-search.nvim"] = {
 	},
 }
 
-----------------------------------------------------------------------
---                           DAP Plugins                            --
-----------------------------------------------------------------------
 tool["leoluz/nvim-dap-go"] = {
 	ft = "go",
 	config = require("modules.configs.tool.dap.dap-go"),

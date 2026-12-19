@@ -40,9 +40,8 @@ function Lazy:load_plugins()
 		local user_plugins_list = vim.split(fn.glob(user_config_dir .. "/plugins/*.lua"), "\n", { trimempty = true })
 		vim.list_extend(plugins_list, user_plugins_list)
 		for _, f in ipairs(plugins_list) do
-			-- aggregate the plugins from `plugins/*.lua` and `user/plugins/*.lua` into
-			-- a plugin list by field, for later use with `require`.
-			-- current fields include: completion, editor, lang, tool, ui
+			-- Keep the path from `modules/` or `user/` on (modules/plugins/<category>.lua,
+			-- user/plugins/<name>.lua): with `.lua` stripped it is the module name to require.
 			list[#list + 1] = f:find(modules_dir) and f:sub(#modules_dir - 6, -1) or f:sub(#user_config_dir - 3, -1)
 		end
 		return list
@@ -51,7 +50,6 @@ function Lazy:load_plugins()
 	append_nativertp()
 
 	for _, m in ipairs(get_plugins_list()) do
-		-- require modules returned from the `get_plugins_list()` function.
 		local modules = require(m:sub(0, #m - 4))
 		if type(modules) == "table" then
 			for name, conf in pairs(modules) do
@@ -77,7 +75,7 @@ function Lazy:load_lazy()
 
 	local clone_prefix = use_ssh and "git@github.com:%s.git" or "https://github.com/%s.git"
 	local lazy_settings = {
-		root = data_dir .. "lazy", -- directory where plugins will be installed
+		root = data_dir .. "lazy", -- stdpath("data")/site/lazy; lazy.nvim's default is stdpath("data")/lazy
 		rocks = {
 			enabled = false,
 		},
@@ -86,15 +84,15 @@ function Lazy:load_lazy()
 			url_format = clone_prefix,
 		},
 		install = {
-			-- install missing plugins on startup. This doesn't increase startup time.
+			-- `colorscheme`: what lazy.nvim's window uses during a startup install (its default is habamax)
 			missing = true,
 			colorscheme = { settings.colorscheme },
 		},
 		ui = {
-			-- a number <1 is a percentage., >1 is a fixed size
+			-- Fractions of the editor size; lazy.nvim's default is 0.8 by 0.8
 			size = { width = 0.88, height = 0.8 },
-			wrap = true, -- wrap the lines in the ui
-			-- The border to use for the UI window. Accepts same border values as |nvim_open_win()|.
+			wrap = true,
+			-- lazy.nvim's default is "none"
 			border = "rounded",
 			icons = {
 				cmd = icons.misc.Code,
@@ -122,11 +120,13 @@ function Lazy:load_lazy()
 			cache = {
 				enabled = true,
 			},
-			reset_packpath = true, -- reset the package path to improve startup time
+			reset_packpath = true, -- packpath becomes $VIMRUNTIME only: :packadd sees no user pack/ dirs
 			rtp = {
-				reset = true, -- reset the runtime path to $VIMRUNTIME and the config directory
+				-- rtp becomes config dir, stdpath("data")/site, lazy.nvim, $VIMRUNTIME, nvim's lib dir and
+				-- config/after; plugins are added back by lazy.nvim as they load
+				reset = true,
 				---@type string[]
-				paths = {}, -- add any custom paths here that you want to include in the rtp
+				paths = {},
 				disabled_plugins = {
 					-- Do not download missing spell files (spellfile.lua's SpellFileMissing handler)
 					"spellfile",
@@ -136,13 +136,12 @@ function Lazy:load_lazy()
 					-- but runtime/plugin/netrwPlugin.vim still runs `packadd netrw` unless g:loaded_netrw is
 					-- set; skipping it keeps netrw out without relying on oil setting that flag first.
 					"netrwPlugin",
-					-- Do not load zipPlugin.vim, gzip.vim and tarPlugin.vim (all of these plugins are
-					-- related to reading files inside compressed containers)
+					-- No browsing or editing inside zip/tar archives or compressed files (.gz, .bz2, .xz, .zst...)
 					"gzip",
 					"tarPlugin",
 					"tutor",
 					"zipPlugin",
-					-- Disable remote plugins
+					-- No remote plugins: skips reading the rplugin manifest and :UpdateRemotePlugins
 					"rplugin",
 				},
 			},

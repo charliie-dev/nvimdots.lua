@@ -214,7 +214,7 @@ local data = {
 		Chat = "󱜸",
 		Me = "",
 	},
-	ts = { -- Treesitter
+	ts = {
 		IF = "󰉡",
 		ELSE = "󰎟",
 		FOR = "",

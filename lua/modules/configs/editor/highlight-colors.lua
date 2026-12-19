@@ -9,7 +9,6 @@ return function()
 		enable_var_usage = true,
 		enable_named_colors = false,
 		enable_tailwind = false,
-		-- Exclude filetypes or buftypes from highlighting
 		exclude_filetypes = {
 			"snacks_dashboard",
 			"dap-repl",

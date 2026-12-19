@@ -10,7 +10,7 @@ local function load_options()
 		backupskip = "/tmp/*,$TMPDIR/*,$TMP/*,$TEMP/*,*/shm/*,/private/var/*,.vault.vim",
 		breakat = [[\ \	;:,!?@*-+/]],
 		clipboard = "unnamedplus",
-		cmdheight = 1, -- 0, 1, 2
+		cmdheight = 1,
 		cmdwinheight = 5,
 		complete = ".,w,b,k,kspell",
 		completeopt = "fuzzy,menuone,noselect,popup",
@@ -35,7 +35,7 @@ local function load_options()
 		incsearch = true,
 		infercase = true,
 		jumpoptions = "stack,view",
-		laststatus = 3, -- global status line
+		laststatus = 3, -- one statusline for all windows; lualine sets globalstatus to match
 		list = true,
 		listchars = "tab:»·,nbsp:+,trail:·,extends:→,precedes:←",
 		magic = true,
@@ -118,7 +118,7 @@ local function load_options()
 		return val ~= nil and val or fallback
 	end
 
-	-- Custom python provider
+	-- Python provider: the active conda env's python, else python3 on PATH; a value set earlier wins
 	local conda_prefix = vim.env.CONDA_PREFIX
 	if not isempty(conda_prefix) then
 		vim.g.python3_host_prog = use_if_defined(vim.g.python3_host_prog, conda_prefix .. "/bin/python")

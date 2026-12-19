@@ -6,14 +6,9 @@ node = "latest"
 # 2.x: hk 2.18's builtin runs `betterleaks fs`, which 1.x calls `dir`.
 betterleaks = "2.0.3"
 
-# ------------------------------------------------------------------------------
 [env]
 
-# ------------------------------------------------------------------------------
-# ==============================================================================
-#  Tests
-# ==============================================================================
-[tasks.test]  # command: mise run test
+[tasks.test]
 description = "Run Neovim config regression tests"
 run = '''
 nvim --clean -u NONE -i NONE --headless -l tests/utils_spec.lua
@@ -37,14 +32,11 @@ nvim -u init.lua --cmd "luafile tests/bootstrap.lua" -i NONE --headless "+luafil
 nvim --clean -u NONE -i NONE --headless -l tests/runtime_stage4_spec.lua
 '''
 
-# ==============================================================================
-#  Compile Ruler
-# ==============================================================================
-[tasks.ruler]  # command: mise run ruler
+[tasks.ruler]
 description = "Compile ruler to AGENTS.md"
 run = "npx --yes @intellectronica/ruler apply"
 
-[tasks.clean-unsupported-ts-parsers]  # command: mise run clean-unsupported-ts-parsers
+[tasks.clean-unsupported-ts-parsers]
 description = "Remove installed nvim-treesitter parsers that are no longer supported"
 run = '''
 tmp_vim="${TMPDIR:-/tmp}/nvim-clean-unsupported-ts-parsers.vim"

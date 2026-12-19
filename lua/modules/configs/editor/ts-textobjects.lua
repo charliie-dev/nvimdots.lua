@@ -5,9 +5,9 @@ return function()
 			lookbehind = false,
 			include_surrounding_whitespace = false,
 			selection_modes = {
-				["@parameter.outer"] = "v", -- charwise
-				["@function.outer"] = "V", -- linewise
-				["@class.outer"] = "<c-v>", -- blockwise
+				["@parameter.outer"] = "v",
+				["@function.outer"] = "V",
+				["@class.outer"] = "<c-v>",
 			},
 		},
 		move = {

@@ -5,7 +5,7 @@ return function()
 	}
 
 	require("modules.utils").load_plugin("todo-comments", {
-		signs = false, -- show icons in the signs column
+		signs = false,
 		keywords = {
 			FIX = {
 				icon = icons.ui.Bug,
@@ -25,7 +25,7 @@ return function()
 		merge_keywords = true,
 		highlight = {
 			multiline = false,
-			keyword = "wide", -- "fg", "bg", "wide", "wide_bg", "wide_fg" or empty.
+			keyword = "wide",
 			after = "",
 			comments_only = true,
 			max_line_len = 500,

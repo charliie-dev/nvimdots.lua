@@ -1,7 +1,8 @@
 local settings = require("core.settings")
 local global = require("core.global")
 
--- Create cache dir and data dirs
+-- backup, swap and undo back backupdir, directory and undodir in options.lua. Nothing uses session
+-- or tags: persisted.nvim saves sessions under stdpath("data")/sessions.
 local createdir = function()
 	local data_dirs = {
 		global.cache_dir .. "/backup",

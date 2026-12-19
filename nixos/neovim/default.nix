@@ -1,4 +1,3 @@
-# home-manager module of neovim setup
 {
   config,
   lib,

@@ -10,7 +10,7 @@ return function()
 	}
 
 	local function set_sidebar_icons()
-		-- Set icons for sidebar
+		-- Global sign-column icons: they apply to every diagnostic source, not only lspsaga's
 		vim.diagnostic.config({
 			signs = {
 				text = {
@@ -139,7 +139,7 @@ return function()
 		},
 		-- Generic UI Options: https://nvimdev.github.io/lspsaga/misc/#generic-ui-options
 		ui = {
-			border = "single", -- Can be single, double, rounded, solid, shadow.
+			border = "single", -- lspsaga defaults to rounded
 			devicon = true,
 			title = true,
 			expand = icons.ui.ArrowClosed,
@@ -148,7 +148,8 @@ return function()
 			lines = { "┗", "┣", "┃", "━", "┏" },
 			imp_sign = icons.kind.Implementation,
 			kind = {
-				-- Kind
+				-- Every key must exist in lspsaga's built-in kind table (lspsaga/lspkind.lua): an unknown
+				-- key makes lspsaga warn "failed finding kind in default" and stop merging the rest.
 				Class = { icons.kind.Class, "LspKindClass" },
 				Constant = { icons.kind.Constant, "LspKindConstant" },
 				Constructor = { icons.kind.Constructor, "LspKindConstructor" },
@@ -169,7 +170,6 @@ return function()
 				Struct = { icons.kind.Struct, "LspKindStruct" },
 				TypeParameter = { icons.kind.TypeParameter, "LspKindTypeParameter" },
 				Variable = { icons.kind.Variable, "LspKindVariable" },
-				-- Type
 				Array = { icons.type.Array, "LspKindArray" },
 				Boolean = { icons.type.Boolean, "LspKindBoolean" },
 				Null = { icons.type.Null, "LspKindNull" },

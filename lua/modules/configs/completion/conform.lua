@@ -19,11 +19,12 @@ return function()
 	local clang_args_marker = {}
 	local default_clang_style
 
-	-- Load clang_format extra_args from user or default config
+	-- A user.configs.formatters.clang_format module replaces the default args. Only the default
+	-- list gets the marker, so only it switches to -style=file next to a .clang-format file.
 	local function clang_format_args()
 		local ok, args = pcall(require, "user.configs.formatters.clang_format")
 		if not ok then
-			-- Distinguish "not found" from "has errors"
+			-- No user module is the normal case; report only a user module that fails to load
 			if type(args) == "string" and not args:find("module .* not found") then
 				vim.notify("[Conform] Error loading user clang_format config: " .. args, vim.log.levels.ERROR)
 			end
@@ -96,7 +97,8 @@ return function()
 		require("conform").setup(opts)
 	end
 
-	---Check if the current file is in a disabled workspace
+	---format_disabled_dirs entries are unanchored Vim regexes matched against the buffer's
+	---directory, so an entry also disables its subdirectories.
 	---@param bufnr integer
 	---@return boolean
 	local function is_disabled_workspace(bufnr)
@@ -190,22 +192,21 @@ return function()
 	---@param bufnr integer
 	---@return table? @Format options, or nil to skip the buffer
 	local function format_on_save(bufnr)
-		-- Check disabled filetypes
+		-- :FormatterToggleFt flips these entries; false means the filetype was turned back on
 		if block_list[vim.bo[bufnr].filetype] == true then
 			return
 		end
 
-		-- Check disabled workspaces
 		if is_disabled_workspace(bufnr) then
 			return
 		end
 
-		-- Check global toggle
+		-- :FormatToggle sets only the global flag; set vim.b.disable_autoformat to skip one buffer
 		if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
 			return
 		end
 
-		-- Format only modified lines if enabled
+		-- Returning nil after the hunks were formatted stops conform from formatting the whole buffer
 		if format_modifications_only then
 			if format_modifications(bufnr) then
 				return
@@ -327,7 +328,6 @@ return function()
 		})
 	end
 
-	-- User commands
 	vim.api.nvim_create_user_command("Format", function(args)
 		local range = nil
 		if args.count ~= -1 then

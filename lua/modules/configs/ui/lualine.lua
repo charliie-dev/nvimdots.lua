@@ -120,7 +120,7 @@ return function()
 	end
 
 	local components = {
-		separator = { -- use as section separators
+		separator = {
 			function()
 				return "│"
 			end,
@@ -162,13 +162,12 @@ return function()
 				local lsp_lists = {}
 				local available_servers = {}
 				if next(clients) == nil then
-					return icons.misc.NoActiveLsp -- No server available
+					return icons.misc.NoActiveLsp
 				end
 				for _, client in ipairs(clients) do
 					local filetypes = client.config.filetypes
 					local client_name = client.name
 					if filetypes and vim.fn.index(filetypes, buf_ft) ~= -1 then
-						-- Avoid adding servers that already exist.
 						if not lsp_lists[client_name] then
 							lsp_lists[client_name] = true
 							table.insert(available_servers, client_name)

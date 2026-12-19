@@ -1,6 +1,5 @@
 local set = vim.keymap.set
 
--- Package manager: lazy.nvim
 set("n", "<leader>ph", "<Cmd>Lazy<CR>", { silent = true, nowait = true, desc = "package: Show" })
 set("n", "<leader>ps", "<Cmd>Lazy sync<CR>", { silent = true, nowait = true, desc = "package: Sync" })
 set("n", "<leader>pu", "<Cmd>Lazy update<CR>", { silent = true, nowait = true, desc = "package: Update" })
@@ -12,7 +11,6 @@ set("n", "<leader>pp", "<Cmd>Lazy profile<CR>", { silent = true, nowait = true, 
 set("n", "<leader>pr", "<Cmd>Lazy restore<CR>", { silent = true, nowait = true, desc = "package: Restore" })
 set("n", "<leader>px", "<Cmd>Lazy clean<CR>", { silent = true, nowait = true, desc = "package: Clean" })
 
--- Category-based keymaps
 require("keymap.viewport")
 require("keymap.edit")
 require("keymap.lsp")
@@ -22,7 +20,6 @@ require("keymap.terminal")
 require("keymap.tool")
 require("keymap.debug")
 
--- User keymaps
 local ok, def = pcall(require, "user.keymap.init")
 if ok then
 	require("modules.utils.keymap").replace(def)

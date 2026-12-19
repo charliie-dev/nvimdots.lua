@@ -1,10 +1,9 @@
 local set = vim.keymap.set
 local helpers = require("keymap.helpers")
 
--- Builtin: Terminal escape
+-- Double <Esc>: a single <Esc> reaches the program in the terminal once 'timeoutlen' passes
 set("t", "<Esc><Esc>", [[<C-\><C-n>]], { silent = true })
 
--- Plugin: snacks.nvim
 local function toggle_horizontal_terminal()
 	require("snacks").terminal.toggle(nil, { count = 1, win = { position = "bottom", height = 0.3 } })
 end
@@ -39,8 +38,6 @@ set("n", "nvsmi", function()
 	helpers.toggle_float_term("watch -n 1 nvidia-smi", "nvidia-smi")
 end, { silent = true, desc = "terminal: Toggle nvidia-smi" })
 
--- Plugin: leaf.nvim
 set("n", "lf", "<Cmd>Leaf<CR>", { silent = true, desc = "terminal: Toggle leaf markdown preview" })
 
--- Plugin: yazi.nvim
 set("n", "yz", "<Cmd>Yazi<CR>", { silent = true, desc = "terminal: Toggle yazi" })
