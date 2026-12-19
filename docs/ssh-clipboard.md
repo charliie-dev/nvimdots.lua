@@ -76,7 +76,7 @@ Host *
 
 `/etc/ssh/sshd_config`, append `WT_SESSION` to `AcceptEnv`:
 
-```
+```text
 AcceptEnv LANG LC_* WT_SESSION
 ```
 

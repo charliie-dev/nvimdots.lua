@@ -40,6 +40,7 @@
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/51954da1-150d-46d2-8552-406a1bd555ff"
+  alt="Screenshot of nvimdots.lua"
   width = "90%"
   />
 </p>
