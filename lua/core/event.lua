@@ -108,8 +108,6 @@ function autocmd.nvim_create_augroups(definitions)
 end
 
 function autocmd.load_autocmds()
-	local vim_path = require("core.global").vim_path
-
 	local no_undofile = function(event)
 		vim.bo[event.buf].undofile = false
 	end
@@ -127,14 +125,6 @@ function autocmd.load_autocmds()
 
 	local definitions = {
 		bufs = {
-			-- Autocmd `*` also matches `/`, so this covers any *.vim or *.yaml under the config dir (today
-			-- only syntax/env.vim). Re-sourcing init.lua only gets lazy.nvim's "Re-sourcing your config is
-			-- not supported" warning.
-			{
-				"BufWritePost",
-				{ vim_path .. "/*.vim", vim_path .. "/*.yaml", vim_path .. "/vimrc" },
-				"nested source $MYVIMRC | redraw",
-			},
 			-- Only a buffer-local 'autoread' (:setlocal autoread) counts: vim.bo reads nil for this
 			-- global-local option when just the global value from options.lua is set.
 			{
