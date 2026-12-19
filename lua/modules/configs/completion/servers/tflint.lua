@@ -1,11 +1,8 @@
 -- https://github.com/neovim/nvim-lspconfig/blob/master/lsp/tflint.lua
 -- `tflint --langserver` loads its config once at startup from the process cwd (falling back to
--- ~/.tflint.hcl), then chdirs into each opened file's directory. Neovim spawns servers from its
--- own cwd, so a repo-root .tflint.hcl is ignored when nvim starts elsewhere. Spawn from root_dir
--- instead, and prefer the nearest .tflint.hcl as the root so that config is the one loaded.
+-- ~/.tflint.hcl). Neovim starts a table cmd in root_dir, so list .tflint.hcl first to make the
+-- nearest .tflint.hcl both the root and the config that gets loaded.
 return {
-	cmd = function(dispatchers, config)
-		return vim.lsp.rpc.start({ "tflint", "--langserver" }, dispatchers, { cwd = config.root_dir })
-	end,
+	cmd = { "tflint", "--langserver" },
 	root_markers = { ".tflint.hcl", ".terraform", ".git" },
 }

@@ -1,7 +1,7 @@
 return function()
 	-- Bqf previews an unmodified loaded buffer by reading its file from disk. An acwrite buffer
 	-- (sops.nvim, vim-suda) holds something else than its file, such as decrypted text, so preview
-	-- the buffer itself, as Quicker's context lines do
+	-- the buffer itself, as Quicker's context lines do.
 	local utils = require("bqf.utils")
 	local transfer_buf = utils.transferBuf
 	utils.transferBuf = function(from, to)

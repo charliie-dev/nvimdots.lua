@@ -139,7 +139,7 @@ return function()
 		},
 		-- Generic UI Options: https://nvimdev.github.io/lspsaga/misc/#generic-ui-options
 		ui = {
-			border = "single", -- lspsaga defaults to rounded
+			border = "single",
 			devicon = true,
 			title = true,
 			expand = icons.ui.ArrowClosed,

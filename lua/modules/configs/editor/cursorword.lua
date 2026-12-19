@@ -1,6 +1,5 @@
 return function()
 	require("modules.utils").load_plugin("mini.cursorword", {
-		-- Upstream default is 100 ms
 		delay = 200,
 	})
 	require("modules.utils").gen_cursorword_hl()
