@@ -126,7 +126,8 @@ local function restart_commands()
 		if command.cmd == "lsp" or command.cmd == "LspRestart" then
 			commands[#commands + 1] = vim.deepcopy(command)
 		end
-		return nvim_cmd(command, opts)
+		-- Neovim 0.13's vim.cmd() calls nvim_cmd(cmd) without opts, and nvim_cmd rejects an explicit nil
+		return nvim_cmd(command, opts or {})
 	end
 	vim.v.errmsg = ""
 	local ok, err = pcall(keys, ",lr")
