@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+name: mise audit
+
+# Audits the tool versions this repository's mise config asks for against OSV.dev,
+# through charliie-dev/meta's reusable mise-audit.yml. Findings become code scanning
+# alerts on the line that asks for the tool; the run fails only when the audit cannot run.
+on:
+  push:
+    branches: [main]
+    paths:
+      - mise.toml
+      - .github/workflows/mise-audit.yml
+  schedule:
+    - cron: "5 23 * * 0" # Monday 07:05 Asia/Taipei
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-caller-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    # security-events lets the upload job send the SARIF log to code scanning.
+    permissions:
+      contents: read
+      security-events: write
+    uses: charliie-dev/meta/.github/workflows/mise-audit.yml@a376a60bcf64b017b5e6245e5dd95e658b245034 # main
+    with:
+      upload_sarif: true
