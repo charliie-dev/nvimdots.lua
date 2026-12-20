@@ -1,6 +1,0 @@
-# arbitre config (hk arbitre step). Personal repos wait 3 days before a dependency update,
-# not arbitre's default 7; keep this in step with cooldown.default-days in dependabot.yml.
-rules:
-  dependabot-cooldown:
-    days: 3
-    default-days: 3
