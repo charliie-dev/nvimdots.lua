@@ -139,7 +139,8 @@ function Lazy:load_lazy()
 					"gzip",
 					"tarPlugin",
 					"tutor",
-					"zipPlugin",
+					-- Neovim 0.13 replaced plugin/zipPlugin.vim with plugin/zip.lua
+					"zip",
 					-- No remote plugins: skips reading the rplugin manifest and :UpdateRemotePlugins
 					"rplugin",
 				},
