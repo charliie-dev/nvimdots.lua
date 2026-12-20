@@ -12,7 +12,7 @@ updates:
       timezone: Asia/Taipei
     target-branch: "main"
     cooldown:
-      default-days: 7
+      default-days: 3
     commit-message:
       prefix: "chore(ci.deps)"
     groups:

@@ -1,0 +1,6 @@
+# zizmor config (hk zizmor step). Personal repos wait 3 days before a dependency update, not
+# zizmor's default 7; keep this in step with cooldown.default-days in dependabot.yml.
+rules:
+  dependabot-cooldown:
+    config:
+      days: 3

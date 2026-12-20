@@ -11,11 +11,11 @@ arbitre = "3.1.0"
 [env]
 
 # Tool upgrade PRs, opened weekly by .github/workflows/mise-upgrade.yml with `mise upgrade --pr`.
-# Releases younger than 7 days are skipped, matching the dependabot cooldown. A major bump gets
+# Releases younger than 3 days are skipped, matching the dependabot cooldown. A major bump gets
 # a pull request of its own so it can be reviewed apart from the routine ones. Security fixes do
 # not wait: mise-audit reports them and `mise upgrade --vulnerable` applies them by hand.
 [upgrade_prs]
-minimum_release_age = "7d"
+minimum_release_age = "3d"
 
 [upgrade_prs.groups.tools]
 tools = ["*"]
