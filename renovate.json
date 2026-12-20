@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Run by meta's self-renovate.yml. Updates the GitHub Actions, the mise.toml tools and flake.lock. lazy-lock.json stays with the lockfile cron in .github/workflows/cron.yml: no Renovate manager reads it.",
+  "extends": ["github>charliie-dev/meta:renovate-preset"],
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["at any time"]
+  }
+}
