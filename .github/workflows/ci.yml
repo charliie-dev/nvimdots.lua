@@ -15,17 +15,9 @@ on:
       - "nixos/**"
       - "tests/**"
       - ".github/workflows/ci.yml"
+  # No paths filter on pull requests: the ruleset on main requires these jobs, and a required
+  # check that never reports would hold the pull request (Renovate's automerge included) forever.
   pull_request:
-    paths:
-      - "lua/**"
-      - "stylua.toml"
-      - "selene.toml"
-      - "vim.yml"
-      - "flake.nix"
-      - "flake.lock"
-      - "nixos/**"
-      - "tests/**"
-      - ".github/workflows/ci.yml"
 
 # id-token: write omitted — not using FlakeHub cache
 permissions:
