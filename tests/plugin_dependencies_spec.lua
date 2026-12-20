@@ -735,9 +735,6 @@ test("otter picks up embedded languages added after the buffer opened", function
 		local otterls = vim.lsp.get_clients({ name = "otter-ls[" .. buf .. "]" })
 		assert(#otterls == 1, "otter-ls clients for the buffer: " .. #otterls)
 	end)
-	-- Let the LSP start that FileType scheduled for this buffer run before deleting it; on Neovim
-	-- 0.12 it otherwise fails with "Invalid buffer id" in v:errmsg
-	vim.wait(50)
 	vim.bo[buf].modified = false
 	vim.api.nvim_buf_delete(buf, { force = true })
 	-- Otter sets the python filetype again on its existing python buffer. The second FileType runs
