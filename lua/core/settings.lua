@@ -132,6 +132,7 @@ settings["formatter_deps"] = {
 	"pkl",
 	"prettier",
 	"shellharden",
+	"shfmt",
 	"statix",
 	"stylua",
 	"superhtml",
