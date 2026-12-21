@@ -244,7 +244,9 @@ return function()
 			objcpp = { "clang-format" },
 			pkl = { "pkl" },
 			proto = { "clang-format" },
-			sh = { "shellharden" },
+			-- shellharden quotes, then shfmt lays out. zsh stays on beautysh: shfmt cannot parse some zsh forms.
+			sh = { "shellharden", "shfmt" },
+			bats = { "shfmt" }, -- not shellharden: it does not know @test blocks
 			-- terraform fmt (what hk's builtin terraform step runs; this repo's hk.pkl doesn't enable it)
 			-- so saving doesn't wait on terraform-ls; hcl_blank_lines then trims the blank lines
 			-- terraform fmt keeps.
@@ -269,6 +271,11 @@ return function()
 				format = function(_, _, lines, callback)
 					callback(nil, hcl_blank_lines(lines))
 				end,
+			},
+			-- Never pass -i: the stock args add it from shiftwidth when no .editorconfig exists, which
+			-- turns shfmt's default tabs into spaces. Without printer flags shfmt reads .editorconfig.
+			shfmt = {
+				args = { "-filename", "$FILENAME" },
 			},
 			statix = {
 				command = "statix",
