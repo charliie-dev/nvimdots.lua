@@ -1,0 +1,9 @@
+# User-level shuck config for the editor's shuck LSP only (servers/shuck.lua sets
+# SHUCK_CONFIG_HOME to this directory).
+#
+# otter.nvim puts embedded shell into a hidden `<file>.otter.sh` buffer that keeps
+# the host file's line numbers, so the shebang never sits on line 1: shuck would
+# report C075 and read the `.sh` extension as POSIX sh. Real files never match.
+[lint]
+extend-per-file-shell = { "*.otter.sh" = "bash" }
+extend-per-file-ignores = { "*.otter.*" = ["C075"] }
