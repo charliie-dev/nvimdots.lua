@@ -78,10 +78,24 @@ jobs:
           fi
           rm -f lazy-lock.json.before
 
+      # The default branch's required-ci ruleset blocks GITHUB_TOKEN pushes; this App is on its
+      # bypass list, so its token can land the commit without required checks.
+      - name: Mint lockfile-bot App token
+        id: app-token
+        if: ${{ steps.check_lockfile.outputs.files_exists == 'true' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
       - name: Commit lazy-lock.json (server-signed Verified)
         if: ${{ steps.check_lockfile.outputs.files_exists == 'true' }}
         uses: $/.github/actions/commit-file
         with:
+          token: ${{ steps.app-token.outputs.token }}
           path: lazy-lock.json
           message: "chore(lockfile): auto update lazy-lock.json"
           branch: ${{ env.BRANCH }}
@@ -147,10 +161,24 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         run: nix flake check
 
+      # The default branch's required-ci ruleset blocks GITHUB_TOKEN pushes; this App is on its
+      # bypass list, so its token can land the commit without required checks.
+      - name: Mint lockfile-bot App token
+        id: app-token
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
       - name: Commit flake.lock (server-signed Verified)
         if: steps.gate.outputs.run == 'true'
         uses: $/.github/actions/commit-file
         with:
+          token: ${{ steps.app-token.outputs.token }}
           path: flake.lock
           message: "chore(lockfile): auto update flake.lock"
           branch: ${{ env.BRANCH }}
