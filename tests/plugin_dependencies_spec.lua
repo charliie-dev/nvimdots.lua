@@ -1581,7 +1581,7 @@ test("Saga does not track interface implementations", function()
 	assert(ok, err)
 end)
 
-test("wiping a buffer right after an edit leaves no Saga error", function()
+test("closing a buffer right after an edit leaves no Saga error or pending request", function()
 	require("lazy").load({ plugins = { "lspsaga.nvim" } })
 	local closing, id = false, 0
 	local function server()
@@ -1618,10 +1618,7 @@ test("wiping a buffer right after an edit leaves no Saga error", function()
 		end
 		return condition()
 	end
-	local buf = vim.api.nvim_create_buf(true, false)
-	local earlier = vim.v.errmsg
-	vim.v.errmsg = ""
-	local ok, err = pcall(function()
+	local function edit_and_close(buf, unload)
 		assert(vim.lsp.start({ name = "saga_symbols", cmd = server }, { bufnr = buf }))
 		assert(
 			wait_for(function()
@@ -1644,7 +1641,7 @@ test("wiping a buffer right after an edit leaves no Saga error", function()
 			end),
 			"the client sent no didChange"
 		)
-		vim.api.nvim_buf_delete(buf, { force = true })
+		vim.api.nvim_buf_delete(buf, { force = true, unload = unload })
 		assert(
 			wait_for(function()
 				return requested[buf] == 2
@@ -1652,13 +1649,23 @@ test("wiping a buffer right after an edit leaves no Saga error", function()
 			"Saga's delayed request did not run"
 		)
 		assert(vim.v.errmsg == "", vim.v.errmsg)
+		assert(not require("lspsaga.symbol.head")[buf], "Saga kept a request for a closed buffer")
+	end
+	local wiped, unloaded = vim.api.nvim_create_buf(true, false), vim.api.nvim_create_buf(true, false)
+	local earlier = vim.v.errmsg
+	vim.v.errmsg = ""
+	local ok, err = pcall(function()
+		edit_and_close(wiped, false)
+		edit_and_close(unloaded, true)
 	end)
 	vim.v.errmsg = earlier
 	symbols.do_request = do_request
 	for _, client in ipairs(vim.lsp.get_clients({ name = "saga_symbols" })) do
 		client:stop(true)
 	end
-	pcall(vim.api.nvim_buf_delete, buf, { force = true })
+	for _, buf in ipairs({ wiped, unloaded }) do
+		pcall(vim.api.nvim_buf_delete, buf, { force = true })
+	end
 	assert(ok, err)
 end)
 
