@@ -1605,7 +1605,7 @@ test("wiping a buffer right after an edit leaves no Saga error", function()
 			end,
 		}
 	end
-	local symbols = require("lspsaga.symbol.head")
+	local symbols = getmetatable(require("lspsaga.symbol.head"))
 	local do_request, requested = symbols.do_request, {}
 	symbols.do_request = function(self, buf, client_id)
 		requested[buf] = (requested[buf] or 0) + 1
@@ -1629,8 +1629,21 @@ test("wiping a buffer right after an edit leaves no Saga error", function()
 			end),
 			"Saga did not request symbols on attach"
 		)
+		local changed = false
+		vim.api.nvim_create_autocmd("LspNotify", {
+			buffer = buf,
+			callback = function(args)
+				changed = changed or args.data.method == "textDocument/didChange"
+			end,
+		})
 		vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "edited" })
-		vim.wait(200) -- the client debounces didChange, which starts Saga's timer
+		-- Saga starts its timer on didChange, which the client debounces
+		assert(
+			wait_for(function()
+				return changed
+			end),
+			"the client sent no didChange"
+		)
 		vim.api.nvim_buf_delete(buf, { force = true })
 		assert(
 			wait_for(function()
