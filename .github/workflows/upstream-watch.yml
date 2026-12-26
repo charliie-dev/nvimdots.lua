@@ -67,7 +67,7 @@ jobs:
       && github.ref == 'refs/heads/main'
       && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     permissions:
-      contents: write
+      contents: read
       issues: write
     concurrency:
       group: upstream-watch-state
@@ -104,9 +104,22 @@ jobs:
           gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/upstream-watch.md" \
             --label upstream-watch --assignee "$ASSIGNEE"
 
+      # The default branch's required-ci ruleset blocks GITHUB_TOKEN pushes; this App is on its
+      # bypass list, so its token can land the commit without required checks.
+      - name: Mint state-commit App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
       - name: Commit the recorded state (server-signed Verified)
         uses: $/.github/actions/commit-file
         with:
+          token: ${{ steps.app-token.outputs.token }}
           path: .github/upstream-watch-state.json
           message: "chore(upstream-watch): record upstream state"
           branch: main
