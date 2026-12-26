@@ -29,15 +29,6 @@
       ]
     },
     {
-      "id": "lazydev-restart-listeners",
-      "title": "lazydev.nvim: each lua_ls restart adds another buffer listener (C11)",
-      "note": "lua/modules/configs/completion/lazydev.lua wraps lazydev's on_attach (commit 8580e0a). Once fixed: drop the wrapper and keep the test 'restarting lua_ls does not make lazydev scan each edit once more' in tests/plugin_dependencies_spec.lua. The repo's stale bot closes issues 7 days after marking them stale; comment if it is about to close.",
-      "watch": [
-        { "kind": "issue", "repo": "folke/lazydev.nvim", "number": 145 },
-        { "kind": "path", "repo": "folke/lazydev.nvim", "path": "lua/lazydev/buf.lua" }
-      ]
-    },
-    {
       "id": "autotag-filetype-change",
       "title": "nvim-ts-autotag: changing the filetype keeps the first filetype's setup (C17)",
       "note": "No workaround. The repo's stale bot marks issues after 60 quiet days and closes them 7 days later; the fix diff is in the issue body if a PR is needed. Once fixed: rerun the repro from the issue with the real config.",
