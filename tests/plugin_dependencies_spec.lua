@@ -1,3 +1,5 @@
+-- Tests leave their vim.fn.tempname() directories to Neovim, which removes them on exit: plugins may
+-- still start jobs there after a test ends, and a missing cwd puts ENOENT in v:errmsg
 local modules = { "completion", "editor", "lang", "tool", "ui" }
 local failures, specs, lazy_plugins, tests_run = {}, nil, nil, 0
 
@@ -303,7 +305,6 @@ test("Helm chart files get helm filetypes only inside a chart", function()
 			vim.cmd("bwipeout!")
 		end
 	end)
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -463,7 +464,6 @@ test("VimResized equalizes every tab without leaving the current one", function(
 	vim.api.nvim_del_augroup_by_id(group)
 	vim.api.nvim_set_current_tabpage(start_tab)
 	vim.cmd("silent! tabonly!")
-	vim.fn.delete(base, "rf")
 	assert(ok, err)
 end)
 
@@ -580,7 +580,6 @@ test("a later LspAttach keeps the buffer's inlay hint state", function()
 		client:stop(true)
 	end
 	vim.api.nvim_buf_delete(buf, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -637,7 +636,6 @@ test("Saga's scroll keys give a buffer's own <C-d>/<C-u> back when the hover clo
 		end
 	end
 	vim.api.nvim_buf_delete(buf, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -842,7 +840,6 @@ test(".env.* stay env and Go templates keep their filetype before and after go.n
 		require("lazy.core.loader").load("go.nvim", { cmd = "test" }, { force = true })
 		check("after")
 	end)
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1034,7 +1031,6 @@ test("LSP buffers jump to diagnostics with [d/]d and keep g[/g] for mini.ai", fu
 		end
 	end
 	vim.api.nvim_buf_delete(buf, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1144,7 +1140,6 @@ test("html closing tags follow the server's linked editing; autotag only closes 
 		end
 		vim.api.nvim_buf_delete(buf, { force = true })
 	end
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1163,7 +1158,6 @@ test("new and existing .tf files are Terraform", function()
 			vim.cmd("bwipeout!")
 		end
 	end)
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1189,7 +1183,6 @@ test("project diagnostics stay inside the cwd path boundary", function()
 		assert(inside(link .. "/lua/x.lua"), "file reached through a symlink to the cwd was dropped")
 	end)
 	vim.fn.chdir(previous)
-	vim.fn.delete(base, "rf")
 	assert(ok, err)
 end)
 
@@ -1262,7 +1255,6 @@ test(":GBrowse loads fugitive and opens GitHub commits before any :Git", functio
 	vim.api.nvim_del_user_command("Browse")
 	vim.wait(50) -- let the scheduled LSP start for a.txt run before the buffer goes
 	vim.cmd("silent! bwipeout! " .. vim.fn.fnameescape(dir .. "/a.txt"))
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1328,7 +1320,6 @@ test("Yazi keeps a modified buffer whose file it deletes; unmodified ones still 
 	for _, buf in ipairs(buffers) do
 		pcall(vim.api.nvim_buf_delete, buf, { force = true })
 	end
-	vim.fn.delete(dir, "rf")
 	-- Wiping closed.txt shows kept.txt in its window, and entering a buffer whose file is gone makes
 	-- Neovim report E211. That message is expected here; any other one fails the test.
 	local errmsg = vim.v.errmsg
@@ -1462,7 +1453,6 @@ test("saving an edited quickfix list leaves the source file to a normal write", 
 	vim.cmd("silent! cclose")
 	vim.fn.setqflist({})
 	pcall(vim.api.nvim_buf_delete, src, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1525,7 +1515,6 @@ test("Bqf previews what an acwrite buffer holds, not its file on disk", function
 	vim.fn.setqflist({})
 	pcall(vim.api.nvim_buf_delete, src, { force = true })
 	pcall(vim.api.nvim_buf_delete, vim.fn.bufnr(plain), { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1589,7 +1578,6 @@ test("Saga does not track interface implementations", function()
 	for _, buf in ipairs(bufs) do
 		pcall(vim.api.nvim_buf_delete, buf, { force = true })
 	end
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1623,7 +1611,6 @@ test("K shows hover docs", function()
 		end
 	end
 	vim.api.nvim_buf_delete(buf, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1687,7 +1674,6 @@ test("saving a suda:// buffer formats it with stdin formatters only", function()
 	conform.formatters.suda_stdin, conform.formatters.suda_tmpfile = nil, nil
 	conform.formatters_by_ft.sudastdin, conform.formatters_by_ft.sudatmpfile = nil, nil
 	vim.g["suda#executable"], vim.g["suda#noninteractive"] = executable, noninteractive
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1793,7 +1779,6 @@ test("Yazi renames keep unsaved changes, also onto a file that is already open",
 	for _, buf in ipairs(buffers) do
 		pcall(vim.api.nvim_buf_delete, buf, { force = true })
 	end
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
@@ -1875,15 +1860,9 @@ test("]g and [g jump in the window they were pressed in, also from a macro", fun
 	for _, name in ipairs({ "a.txt", "b.txt" }) do
 		local buf = vim.fn.bufnr(dir .. "/" .. name)
 		if buf > 0 then
-			-- Detach first: an update gitsigns already queued would otherwise spawn git with the
-			-- deleted directory as cwd during a later test, leaving ENOENT in v:errmsg
-			pcall(require("gitsigns").detach, buf)
 			pcall(vim.api.nvim_buf_delete, buf, { force = true })
 		end
 	end
-	-- Let throttled gitsigns callbacks finish while the repository still exists
-	vim.wait(200)
-	vim.fn.delete(dir, "rf")
 	-- Gitsigns runs `silent! foldopen!` after each jump, which sets E490 where there is no fold.
 	-- That message is expected here; any other one fails the test.
 	local errmsg = vim.v.errmsg
@@ -1954,7 +1933,6 @@ test("picking a project opens its session, or its files when it has none", funct
 	config.save_dir = save_dir
 	vim.g.c26_session = nil
 	vim.cmd.cd(cwd)
-	vim.fn.delete(root, "rf")
 	assert(ok, err)
 end)
 
@@ -2048,7 +2026,6 @@ test("restarting lua_ls does not make lazydev scan each edit once more", functio
 		client:stop(true)
 	end
 	pcall(vim.api.nvim_buf_delete, buf, { force = true })
-	vim.fn.delete(dir, "rf")
 	assert(ok, err)
 end)
 
