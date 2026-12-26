@@ -10,12 +10,12 @@
       "updated_at": "2026-10-15T07:28:38Z"
     },
     "issue folke/lazydev.nvim#145": {
-      "comments": 2,
+      "comments": 4,
       "labels": [],
-      "last_comment": "charliie-dev 2026-11-20T18:47:20Z",
+      "last_comment": "charliie-dev 2026-12-23T07:02:20Z",
       "state": "open",
       "state_reason": "",
-      "updated_at": "2026-11-21T08:26:41Z"
+      "updated_at": "2026-12-23T07:29:14Z"
     },
     "issue saghen/blink.cmp#2655": {
       "comments": 1,
@@ -45,14 +45,14 @@
       "updated_at": "2026-12-13T23:25:37Z"
     },
     "path bullets-vim/bullets.nvim:lua/bullets": {
-      "date": "2026-06-22T00:43:44Z",
-      "sha": "308c5b6a75a9",
-      "subject": "docs: add config type annotations (#28)"
+      "date": "2026-12-19T03:45:03Z",
+      "sha": "c6ff177726f0",
+      "subject": "fix: wait for filetype detection before mapping (#34)"
     },
     "path folke/lazydev.nvim:lua/lazydev/buf.lua": {
-      "date": "2026-03-14T13:54:56Z",
-      "sha": "ff2cbcba459b",
-      "subject": "fix(lua_ls): only debounce config updates in the same tick. Closes #136"
+      "date": "2026-12-23T10:21:39Z",
+      "sha": "d16c038c2587",
+      "subject": "feat(lsp): fully support emmylua_ls"
     },
     "path neovim/neovim@release-0.12:runtime/lua/vim/lsp.lua": {
       "date": "2026-08-07T20:49:12Z",
@@ -65,9 +65,9 @@
       "subject": "refactor: improve Lua type annotations"
     },
     "path stevearc/quicker.nvim:lua/quicker/display.lua": {
-      "date": "2026-03-10T05:33:21Z",
-      "sha": "063cc44da1ee",
-      "subject": "fix: recalculate filename widths when max width option changes (#67)"
+      "date": "2026-12-26T03:06:56Z",
+      "sha": "20aec20f2685",
+      "subject": "fix: sanitize newlines and carriage returns in quickfix display and virtual text (#79)"
     },
     "path trixnz/sops.nvim:lua/sops": {
       "date": "2026-09-12T16:25:34Z",
@@ -75,9 +75,9 @@
       "subject": "feat: adding support for .env files (#13)"
     },
     "path windwp/nvim-ts-autotag:lua/nvim-ts-autotag": {
-      "date": "2026-12-13T23:25:35Z",
-      "sha": "dbecc3dacf47",
-      "subject": "fix: re-attach when the buffer filetype changes (#269)"
+      "date": "2026-12-24T04:27:02Z",
+      "sha": "1d0a655cbb22",
+      "subject": "fix: refactor how mappings are defined and executed to fix dot-repeat (#270)"
     },
     "pr saghen/blink.cmp#2022": {
       "comments": 1,
