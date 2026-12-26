@@ -1581,6 +1581,74 @@ test("Saga does not track interface implementations", function()
 	assert(ok, err)
 end)
 
+test("wiping a buffer right after an edit leaves no Saga error", function()
+	require("lazy").load({ plugins = { "lspsaga.nvim" } })
+	local closing, id = false, 0
+	local function server()
+		return {
+			request = function(method, _, callback)
+				id = id + 1
+				callback(nil, method == "initialize" and {
+					capabilities = { textDocumentSync = 1, documentSymbolProvider = true },
+				} or {})
+				return true, id
+			end,
+			notify = function(method)
+				closing = closing or method == "exit"
+				return true
+			end,
+			is_closing = function()
+				return closing
+			end,
+			terminate = function()
+				closing = true
+			end,
+		}
+	end
+	local symbols = require("lspsaga.symbol.head")
+	local do_request, requested = symbols.do_request, {}
+	symbols.do_request = function(self, buf, client_id)
+		requested[buf] = (requested[buf] or 0) + 1
+		return do_request(self, buf, client_id)
+	end
+	local function wait_for(condition)
+		local deadline = vim.uv.now() + 3000
+		while not condition() and vim.uv.now() < deadline do
+			vim.wait(20)
+		end
+		return condition()
+	end
+	local buf = vim.api.nvim_create_buf(true, false)
+	local earlier = vim.v.errmsg
+	vim.v.errmsg = ""
+	local ok, err = pcall(function()
+		assert(vim.lsp.start({ name = "saga_symbols", cmd = server }, { bufnr = buf }))
+		assert(
+			wait_for(function()
+				return requested[buf] == 1
+			end),
+			"Saga did not request symbols on attach"
+		)
+		vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "edited" })
+		vim.wait(200) -- the client debounces didChange, which starts Saga's timer
+		vim.api.nvim_buf_delete(buf, { force = true })
+		assert(
+			wait_for(function()
+				return requested[buf] == 2
+			end),
+			"Saga's delayed request did not run"
+		)
+		assert(vim.v.errmsg == "", vim.v.errmsg)
+	end)
+	vim.v.errmsg = earlier
+	symbols.do_request = do_request
+	for _, client in ipairs(vim.lsp.get_clients({ name = "saga_symbols" })) do
+		client:stop(true)
+	end
+	pcall(vim.api.nvim_buf_delete, buf, { force = true })
+	assert(ok, err)
+end)
+
 test("K shows hover docs", function()
 	local dir = vim.fn.tempname()
 	vim.fn.mkdir(dir, "p")

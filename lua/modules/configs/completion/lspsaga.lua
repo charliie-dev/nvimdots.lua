@@ -196,6 +196,16 @@ return function()
 		request_timeout = 3000,
 	})
 
+	-- Saga requests symbols 500 ms after an edit without checking that the buffer still exists, so
+	-- wiping a buffer right after editing it raised "Invalid buffer id"
+	local symbols = require("lspsaga.symbol.head")
+	local do_request = symbols.do_request
+	symbols.do_request = function(self, buf, client_id)
+		if vim.api.nvim_buf_is_valid(buf) then
+			do_request(self, buf, client_id)
+		end
+	end
+
 	-- While a hover or diagnostic float is open, Saga maps the scroll keys on the source buffer and
 	-- deletes them on close, which loses a buffer-local mapping the keys had before. Remember that
 	-- mapping when Saga maps the keys and put it back after Saga deletes its own.
