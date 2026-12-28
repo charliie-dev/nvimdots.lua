@@ -26,6 +26,6 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: charliie-dev/meta/.github/workflows/mise-audit.yml@457d6b121cd8c3855b0306930a51d1f84bdfb4e6 # main
+    uses: charliie-dev/meta/.github/workflows/mise-audit.yml@e2a3c3640687fb7f546fe5da88d5499f7d2a28fa # main
     with:
       upload_sarif: true
