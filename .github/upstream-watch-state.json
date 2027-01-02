@@ -9,14 +9,6 @@
       "state_reason": "",
       "updated_at": "2026-10-15T07:28:38Z"
     },
-    "issue folke/lazydev.nvim#145": {
-      "comments": 4,
-      "labels": [],
-      "last_comment": "charliie-dev 2026-12-23T07:02:20Z",
-      "state": "open",
-      "state_reason": "",
-      "updated_at": "2026-12-23T07:29:14Z"
-    },
     "issue saghen/blink.cmp#2655": {
       "comments": 1,
       "labels": [
@@ -48,11 +40,6 @@
       "date": "2026-12-19T03:45:03Z",
       "sha": "c6ff177726f0",
       "subject": "fix: wait for filetype detection before mapping (#34)"
-    },
-    "path folke/lazydev.nvim:lua/lazydev/buf.lua": {
-      "date": "2026-12-23T10:21:39Z",
-      "sha": "d16c038c2587",
-      "subject": "feat(lsp): fully support emmylua_ls"
     },
     "path neovim/neovim@release-0.12:runtime/lua/vim/lsp.lua": {
       "date": "2026-08-07T20:49:12Z",
